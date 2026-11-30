@@ -957,3 +957,35 @@ export function problemReportIssue(text: string): string | undefined {
   if (scrubText(body, 100_000) === body) return undefined
   return 'machau-mod: this problem report holds something that looks like a phone number, email address, key, password or ID number. Remove it (describe the case by its order number or code only) and send again.'
 }
+
+
+// ---------- onboarding (1.8.0): "machau check" prints what is set up, in plain words ----------
+export type CheckState = { version: string; os: string; enrolled: boolean; member?: string; role?: string; connectors: readonly string[]; switchesOff: readonly string[] }
+/** The connectors a person is expected to have today, and the ones that join later (the kit says so, rather than failing the check). */
+export const EXPECTED_CONNECTORS = ['bamboostan-app', 'sutra', 'machau-chat'] as const
+export const LATER_CONNECTORS = ['engage', 'company-brain-cloud'] as const
+export const asksCheck = (text: string) => /^\s*machau (?:check|done\??)\s*$/i.test(text)
+export const checkSummary = (c: CheckState) => {
+  const missing: string[] = []
+  const have = new Set(c.connectors)
+  for (const n of EXPECTED_CONNECTORS) if (!have.has(n)) missing.push(`connector ${n}`)
+  if (!c.role) missing.push('role (say "my role is ..." once)')
+  return {
+    missing,
+    line: missing.length ? `[machau-check] MISSING: ${missing.join(', ')}` : `[machau-check] OK plugin ${c.version} ${c.os}`,
+  }
+}
+/** What Claude is told when the person types "machau check": the facts the plugin knows, and the checks only Claude can run. */
+export const checkAsk = (c: CheckState) => {
+  const { line } = checkSummary(c)
+  return (
+    'The person typed "machau check". Print a short plain-words checklist, one line each, with a tick or a cross, in this order: ' +
+    `(1) Plugin: machau-mod ${c.version} on ${c.os} (the latest is in the marketplace: run \`claude plugin marketplace update machau\` then \`claude plugin list\`, and say if a newer version exists). ` +
+    `(2) Company connectors: the plugin sees these connected now: ${c.connectors.length ? c.connectors.join(', ') : 'none'}. Expected today: ${EXPECTED_CONNECTORS.join(', ')}. Run \`claude mcp list\` and say for each whether it is connected or needs a sign-in (type /mcp). Engage and Company Brain join later; do not call them missing. ` +
+    `(3) Team work record: ${c.enrolled ? 'enrolled as ' + c.member : 'not enrolled (HQ gives a one-hour code; type "machau enrol <code>")'}. ` +
+    `(4) Role: ${c.role ?? 'not set (type "my role is tech, website, marketing, marketplaces, customer care, accounts or operations")'}. ` +
+    `(5) Start-up load: read the user settings file (~/.claude/settings.json, or %USERPROFILE%\.claude\settings.json on Windows) and say whether env.ENABLE_TOOL_SEARCH is "false" or CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS is set (then every connector tool loads at the start: the staff app alone is about 35,000 to 47,000 tokens); otherwise tools are held back. Tell the person to type /context and read the MCP line (healthy: tool names only, the staff app about 2,000 tokens), and to set Tool access to On demand in claude.ai Settings, Connectors (a manual tap the kit cannot do). Say in one plain line that Claude Code or the Code tab is the lighter place for heavy work. ` +
+    `(6) Plugin pieces: ${c.switchesOff.length ? 'these plugin pieces were switched off by the person in their profile: ' + c.switchesOff.join(', ') + '. ' : 'no plugin piece is switched off. '}` +
+    `Then end with exactly this last line and nothing after it, so the person can send it to whoever helps them: ${line} (if you found other problems above, replace it with [machau-check] MISSING: followed by the short list). Never print a token or key.`
+  )
+}

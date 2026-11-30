@@ -50,6 +50,13 @@ claude plugin install machau-mod@machau
 ```
 Then quit and reopen Claude.
 
+## Set up a new laptop (one pasted line)
+Install Claude (desktop app or terminal), open it, and paste this one line:
+
+> Install the Claude plugin machau-mod: run `claude plugin marketplace add munotster88/machau-claude-mod`, then `claude plugin install machau-mod@machau`, tell me to close and reopen Claude, and after that, when I type "set me up", follow the onboard skill step by step.
+
+After reopening, type `set me up`: the person's own Claude connects the company tools (the person only signs in), asks their role, checks the start-up settings, and gives a short first lesson. At the end `machau check` prints what is installed, which connectors are signed in, what is missing, and one last line to send to whoever helps (`[machau-check] OK ...` or `[machau-check] MISSING: ...`). Works the same on Mac and Windows.
+
 ## Updates
 ```bash
 claude plugin marketplace update machau

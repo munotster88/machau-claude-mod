@@ -5,7 +5,7 @@ import {
   maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, routeId, serversIn, shouldDefer,
   sizeMark, smartShrink, startKind, trimInstructions, trimSkills, trimToolList, worthShrinking,
   INBOX_NUDGE, INBOX_SECTION, ROLE_ASK, ROLE_KITS, dayOf, founderEmailOf, inboxDue, isMachauChatTool, kitCheck, kitSection, kitStateFor, kitToldIn,
-  CONNECTORS_ASK, asksConnectors, connectorsSeen,
+  CONNECTORS_ASK, asksConnectors, connectorsSeen, asksCheck, checkAsk,
   isProblemReport, problemReportIssue,
   READ_FIRST, POLL_REFUSED, chatIdOfCall, isChatRead, isChatSend, tooShortWakeup,
   COLLECTOR_URL, RECORD_URL, ENROL_URL, enrolCodeIn, readCollector, heartbeatBody, heartbeatDue, istDayOf, looksLikeCorrection, recordBody, newStats, parseRecordReply, recordDue, RECORD_ASK, type RecordStats,
@@ -247,6 +247,11 @@ export const register: Register = on => {
       return next({ ...e, text: lines.length ? `The person asked what the machau-mod plugin sent in their name. Show these records, newest last, each as task / done / left / area / status, and say they are all that was sent besides the daily heartbeat (name, version, computer, last use):\n${lines.join('\n')}` : 'The person asked what the machau-mod plugin sent in their name. Nothing has been sent from this computer yet.' } as typeof e)
     }
     if (asksConnectors(String(meta.text ?? ''))) return next({ ...e, text: CONNECTORS_ASK } as typeof e)
+    if (asksCheck(String(meta.text ?? ''))) {
+      const auth = await collectorAuth($).catch(() => undefined)
+      const off = Object.entries((await profile($)).switches ?? {}).filter(([, v]) => v === false).map(([k]) => k) // only what the person turned off themselves
+      return next({ ...e, text: checkAsk({ version: VERSION, os: await os($), enrolled: !!auth, member: auth?.member, role: await roleNow($), connectors: seenConnectors, switchesOff: off }) } as typeof e)
+    }
     const said = plainPrompt(String(meta.text ?? ''))
     if (lastSession === '') lastSession = (await $.session.id().catch(() => '')) || `p${Date.now().toString(36)}`
     wrappedThisTurn = false

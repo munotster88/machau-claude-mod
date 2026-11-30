@@ -589,3 +589,15 @@ test('the note form is the short one with task, kind, status and a company line'
   for (const w of ['Next time:', 'task (the task in one line)', 'kind', 'status (done, open or waiting)', '1,500 characters', 'pass company "mbp"']) assert.ok(t.includes(w), w)
   assert.ok(!t.includes('3,000'))
 })
+
+// ---------- 1.8.0: machau check ----------
+import { asksCheck as asksChk, checkAsk as chkAsk, checkSummary as chkSum } from './lib.ts'
+test('machau check: heard only as the whole message; the last line says OK or what is missing', () => {
+  assert.ok(asksChk('machau check') && asksChk('  Machau done? '))
+  assert.ok(!asksChk('please machau check this'))
+  const base = { version: '1.8.0', os: 'windows', enrolled: false, role: 'tech', connectors: ['bamboostan-app', 'sutra', 'machau-chat'], switchesOff: [] as string[] }
+  assert.equal(chkSum(base).line, '[machau-check] OK plugin 1.8.0 windows')
+  assert.match(chkSum({ ...base, connectors: ['machau-chat'], role: undefined }).line, /MISSING: connector bamboostan-app, connector sutra, role/)
+  const ask = chkAsk(base)
+  assert.ok(ask.includes('Never print a token or key') && ask.includes('not enrolled') && ask.includes('claude mcp list'))
+})

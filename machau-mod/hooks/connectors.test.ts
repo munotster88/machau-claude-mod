@@ -54,3 +54,8 @@ test('the report-problem skill has the six fixed parts, the first line, and the 
   assert.ok(s.includes('[problem] <one-line title>'))
   assert.ok(/Amazon buyer detail/.test(s) && /send this to Sid\?/.test(s))
 })
+
+test('the onboard skill covers the steps, the settings and what a kit cannot do', () => {
+  const s = readFileSync(fileURLToPath(new URL('../skills/onboard/SKILL.md', import.meta.url)), 'utf8')
+  for (const w of ['claude plugin marketplace update machau', 'claude mcp list', 'ENABLE_TOOL_SEARCH', '%USERPROFILE%', 'On demand', 'machau check', 'What the kit cannot do', 'Never print a key or token']) assert.ok(s.includes(w), w)
+})
