@@ -50,6 +50,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | hq back office | v1 | skill my-hq (back office off by default) | Hook-driven traffic takeover is Sid's; the team version is a plain second session the person starts | 2026-11-28 |
 | hand-over watch | sid-only | | Needs an HQ registry with desks; a staff member's Claude has no desks to hand work to. A generic version (a job handed to another session shows its start or says blocked) is a v2 idea | 2026-11-28 |
 | call Sid | v2 | | The generic core (speak and show a banner on the person's own computer when their Claude truly needs them, once per matter, not at night, with the same no-nagging rules) is useful for the team later; the phone push and the list page are Sid's own set-up | 2026-11-29 |
+| chromeStaysBack | sid-only | | Depends on chrome.sh and AppleScript on the Mac; the team kit's chrome.sh is a trimmed helper and Chrome control is not part of kit v1 | 2026-11-30 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
