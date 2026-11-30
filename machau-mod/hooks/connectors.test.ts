@@ -32,6 +32,7 @@ test('a connector the plugin carries is the same connector as one added by hand'
   assert.deepEqual(splitMcp('mcp__plugin_machau-mod_machau-chat__list_tasks'), ['machau-chat', 'list_tasks'])
   assert.deepEqual(splitMcp('mcp__machau-chat__list_tasks'), ['machau-chat', 'list_tasks'])
   assert.deepEqual(splitMcp('mcp__machau-chats__list_tasks'), ['machau-chat', 'list_tasks']) // the name in Paramjeet's app
+  for (const n of ['bamboostan-app', 'machau-one', 'Machau_One', 'plugin_machau-mod_bamboostan-app']) assert.deepEqual(splitMcp(`mcp__${n}__company_read`), ['bamboostan-app', 'company_read'], n) // Machau One under every name
 })
 
 test('only company connector names leave the laptop, and only the fixed names', () => {
