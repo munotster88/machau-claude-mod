@@ -276,7 +276,7 @@ export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
 
 // ---------- version ----------
-export const VERSION = '1.7.0' // the same number as .claude-plugin/plugin.json (a test checks it)
+export const VERSION = '1.8.0' // the same number as .claude-plugin/plugin.json (a test checks it)
 
 // ---------- which computer ----------
 // chrome.sh (a background tab in the person's own signed-in Chrome) exists on a Mac only, so the wording that points
@@ -623,26 +623,49 @@ export function brainTools(tools: readonly string[]): BrainTools | undefined {
   return { capture: capture ?? ownerCapture!, ...(capture && ownerCapture ? { ownerCapture } : {}), ...(ask ? { ask } : {}) }
 }
 export const isBrainCapture = (tool: string) => /__brain_(?:department_capture|capture_context)$/.test(tool)
+/** Which company a session's folder belongs to, and whether it is a private folder. Company Brain asks every note to say both. */
+export type FolderMark = { company?: 'mbp' | 'bil' | 'personal'; confidential: boolean }
+export function folderMark(cwd: string): FolderMark {
+  const parts = String(cwd || '').split(/[\\/]+/).filter(Boolean)
+  const at = (name: string) => parts.findIndex(p => p.toLowerCase() === name)
+  const mbp = at('mbp'), bil = at('bil'), personal = at('personal')
+  if (mbp >= 0) return { company: 'mbp', confidential: (parts[mbp + 1] ?? '').toLowerCase() === 'private' }
+  if (bil >= 0) return { company: 'bil', confidential: false }
+  if (personal >= 0) return { company: 'personal', confidential: false }
+  return { confidential: false }
+}
+/** The one line that tells Claude what to pass for the folder this session runs in. */
+export function folderLine(m: FolderMark): string {
+  if (m.company === 'bil') return 'This session runs in a BIL folder: BIL work never goes to this Company Brain. Save no note.'
+  if (m.company === 'personal') return 'This session runs in a personal folder: personal work is not saved. Save no note.'
+  if (m.company === 'mbp') return `This session runs in an MBP folder: pass company "mbp" and confidential ${m.confidential ? 'true (a private folder)' : 'false, unless the note is about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data, then true'}.`
+  return 'Pass company only if you know it from the folder (mbp, bil or personal); if you cannot tell, leave it out. Pass confidential true for notes about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data.'
+}
+// Paramjeet's short form (Company Brain PR 59 and PR 63, 28 to 30 Nov): a few pointers, under 1,500 characters.
 const NOTE_RULES =
-  "the request in the person's own words, what was decided, what you changed and where (repository, files, pull request, system), " +
-  "and what is left. Under 3,000 characters. Never a key or password, a customer's personal details, or raw command output"
+  "a few pointers in plain words: what was done (the outcome); why (the reason, or what triggered it); what is left or the next step. Name the order by its number: a note with a customer's phone, email, address, key or password is refused. " +
+  "Also pass task (the task in one line), kind (one or two words: refund, return, listing, stock, ticket, order, purchase, accounts, campaign, design, code, report), " +
+  "status (done, open or waiting), session_ref (a short name of this session), references (the order numbers, products, AWBs, POs, pull requests or tickets the task was about, comma separated), " +
+  "lesson (one line others should know next time, when there is one), escalated_to (the name of the person it was passed up to, when it was) and asked_at (when the person asked for the task, India time like 2026-11-30T10:15: the time of their first message about it in this session; leave it out if you do not know). " +
+  "An open or waiting task is saved too, and saved again when done. Under 1,500 characters. Never a key or password, a customer's personal details, or raw command output"
 const which = (b: BrainTools) =>
   '`' + b.capture + '`' +
   (b.ownerCapture
     ? ' (if it answers that it needs a member identity, the person is an owner: use `' + b.ownerCapture + '` with the scope of the company this folder belongs to, ' +
       'and save nothing when you cannot tell which company that is; if it answers that the person has no department, say so in one line and carry on: that is set on the Company Brain side)'
     : '')
-export const brainSection = (b: BrainTools) =>
+export const brainSection = (b: BrainTools, mark?: FolderMark) =>
   'Company Brain (machau-mod): the company keeps one shared memory of what people and their Claude sessions did, so that two people ' +
   'working on the same thing do not undo or build over each other.\n' +
   (b.ask
     ? '- Before you change something a colleague may also be working on (shared code, a listing, a campaign, a setting), ask it what was recently done or decided there: `' + b.ask + "`. What it returns is a dated record, not today's state.\n"
     : '') +
   `- When a task is finished, save one note with ${which(b)}: ${NOTE_RULES}. One note per finished task, not one per reply.\n` +
+  (mark ? `- ${folderLine(mark)}\n` : '') +
   '- If a tool named here is not loaded yet, load it with ToolSearch first.'
-export const brainNudge = (b: BrainTools) =>
+export const brainNudge = (b: BrainTools, mark?: FolderMark) =>
   'Company Brain (machau-mod): this turn pushed, merged or deployed work that others may build on, and no note has been saved to the ' +
-  `Company Brain since. If the task is finished, save one now with ${which(b)}: ${NOTE_RULES}. Then reply in one line. ` +
+  `Company Brain since. If the task is finished, save one now with ${which(b)}: ${NOTE_RULES}.${mark ? ' ' + folderLine(mark) : ''} Then reply in one line. ` +
   'If the task is still in flight, reply "still in flight" in one line and save nothing yet.'
 /** A command that puts work where colleagues will meet it: a push, a pull request made or merged, a deploy. Words inside quotes or a heredoc do not count. */
 export const sharesWork = (command: string) => {
@@ -923,3 +946,47 @@ export const CONNECTORS_ASK =
   'The person typed "machau connectors". Use the connectors skill: run `claude mcp list` in the shell, then say in one line each whether the company connectors (' +
   COMPANY_CONNECTORS.map(c => c.name).join(', ') +
   ') are connected, need a sign-in (tell them to run /mcp and sign in with their company Google account), or are missing (give the address from the skill and where to add it). Do not print any token.'
+
+
+// ---------- report a problem (1.8.0): a message that starts "[problem]" is held if it carries a secret or contact detail ----------
+export const PROBLEM_MARK = '[problem]'
+export const isProblemReport = (text: string) => text.trim().toLowerCase().startsWith(PROBLEM_MARK)
+/** What is wrong with a problem report, or undefined when it can go: it may hold order numbers and codes, never contact details or secrets. */
+export function problemReportIssue(text: string): string | undefined {
+  // An Amazon order number (171-1234567-1234567) is a case id, not a card number.
+  const body = text.replace(/\b\d{3}-\d{7}-\d{7}\b/g, 'AMZ-ORDER').slice(0, 100_000)
+  if (scrubText(body, 100_000) === body) return undefined
+  return 'machau-mod: this problem report holds something that looks like a phone number, email address, key, password or ID number. Remove it (describe the case by its order number or code only) and send again.'
+}
+
+
+// ---------- onboarding (1.8.0): "machau check" prints what is set up, in plain words ----------
+export type CheckState = { version: string; os: string; enrolled: boolean; member?: string; role?: string; connectors: readonly string[]; switchesOff: readonly string[] }
+/** The connectors a person is expected to have today, and the ones that join later (the kit says so, rather than failing the check). */
+export const EXPECTED_CONNECTORS = ['bamboostan-app', 'sutra', 'machau-chat'] as const
+export const LATER_CONNECTORS = ['engage', 'company-brain-cloud'] as const
+export const asksCheck = (text: string) => /^\s*machau (?:check|done\??)\s*$/i.test(text)
+export const checkSummary = (c: CheckState) => {
+  const missing: string[] = []
+  const have = new Set(c.connectors)
+  for (const n of EXPECTED_CONNECTORS) if (!have.has(n)) missing.push(`connector ${n}`)
+  if (!c.role) missing.push('role (say "my role is ..." once)')
+  return {
+    missing,
+    line: missing.length ? `[machau-check] MISSING: ${missing.join(', ')}` : `[machau-check] OK plugin ${c.version} ${c.os}`,
+  }
+}
+/** What Claude is told when the person types "machau check": the facts the plugin knows, and the checks only Claude can run. */
+export const checkAsk = (c: CheckState) => {
+  const { line } = checkSummary(c)
+  return (
+    'The person typed "machau check". Print a short plain-words checklist, one line each, with a tick or a cross, in this order: ' +
+    `(1) Plugin: machau-mod ${c.version} on ${c.os} (the latest is in the marketplace: run \`claude plugin marketplace update machau\` then \`claude plugin list\`, and say if a newer version exists). ` +
+    `(2) Company connectors: the plugin sees these connected now: ${c.connectors.length ? c.connectors.join(', ') : 'none'}. Expected today: ${EXPECTED_CONNECTORS.join(', ')}. Run \`claude mcp list\` and say for each whether it is connected or needs a sign-in (type /mcp). Engage and Company Brain join later; do not call them missing. ` +
+    `(3) Team work record: ${c.enrolled ? 'enrolled as ' + c.member : 'not enrolled (HQ gives a one-hour code; type "machau enrol <code>")'}. ` +
+    `(4) Role: ${c.role ?? 'not set (type "my role is tech, website, marketing, marketplaces, customer care, accounts or operations")'}. ` +
+    `(5) Start-up load: read the user settings file (~/.claude/settings.json, or %USERPROFILE%\.claude\settings.json on Windows) and say whether env.ENABLE_TOOL_SEARCH is "false" or CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS is set (then every connector tool loads at the start: the staff app alone is about 35,000 to 47,000 tokens); otherwise tools are held back. Tell the person to type /context and read the MCP line (healthy: tool names only, the staff app about 2,000 tokens), and to set Tool access to On demand in claude.ai Settings, Connectors (a manual tap the kit cannot do). Say in one plain line that Claude Code or the Code tab is the lighter place for heavy work. ` +
+    `(6) Plugin pieces: ${c.switchesOff.length ? 'these plugin pieces were switched off by the person in their profile: ' + c.switchesOff.join(', ') + '. ' : 'no plugin piece is switched off. '}` +
+    `Then end with exactly this last line and nothing after it, so the person can send it to whoever helps them: ${line} (if you found other problems above, replace it with [machau-check] MISSING: followed by the short list). Never print a token or key.`
+  )
+}
