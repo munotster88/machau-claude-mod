@@ -641,12 +641,13 @@ export function folderLine(m: FolderMark): string {
   if (m.company === 'mbp') return `This session runs in an MBP folder: pass company "mbp" and confidential ${m.confidential ? 'true (a private folder)' : 'false, unless the note is about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data, then true'}.`
   return 'Pass company only if you know it from the folder (mbp, bil or personal); if you cannot tell, leave it out. Pass confidential true for notes about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data.'
 }
-// Paramjeet's short form (Company Brain PR 59, 28 Nov): a few pointers, under 1,500 characters.
+// Paramjeet's short form (Company Brain PR 59 and PR 63, 28 to 30 Nov): a few pointers, under 1,500 characters.
 const NOTE_RULES =
-  "a few pointers in plain words: what was done; for whom or what (name the order, product, listing or customer by its number or code); why; the result; what is left; " +
-  "and a line 'Next time:' when others should know something. Also pass task (the task in one line), kind (one or two words: refund, return, listing, stock, ticket, order, purchase, accounts, campaign, design, code, report), " +
-  "status (done, open or waiting) and session_ref (a short name of this session); an open or waiting task is saved too, and saved again when done. " +
-  "Under 1,500 characters. Never a key or password, a customer's phone number, address or other personal details, or raw command output"
+  "a few pointers in plain words: what was done (the outcome); why (the reason, or what triggered it); what is left or the next step. Name the order by its number: a note with a customer's phone, email, address, key or password is refused. " +
+  "Also pass task (the task in one line), kind (one or two words: refund, return, listing, stock, ticket, order, purchase, accounts, campaign, design, code, report), " +
+  "status (done, open or waiting), session_ref (a short name of this session), references (the order numbers, products, AWBs, POs, pull requests or tickets the task was about, comma separated), " +
+  "lesson (one line others should know next time, when there is one), escalated_to (the name of the person it was passed up to, when it was) and asked_at (when the person asked for the task, India time like 2026-11-30T10:15: the time of their first message about it in this session; leave it out if you do not know). " +
+  "An open or waiting task is saved too, and saved again when done. Under 1,500 characters. Never a key or password, a customer's personal details, or raw command output"
 const which = (b: BrainTools) =>
   '`' + b.capture + '`' +
   (b.ownerCapture

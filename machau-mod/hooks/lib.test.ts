@@ -586,7 +586,7 @@ test('the folder tells which company a note belongs to, and whether it is privat
 test('the note form is the short one with task, kind, status and a company line', () => {
   const b = { capture: 'mcp__x__brain_department_capture' }
   const t = brainSection(b, fMark('/Users/sid/MBP'))
-  for (const w of ['Next time:', 'task (the task in one line)', 'kind', 'status (done, open or waiting)', '1,500 characters', 'pass company "mbp"']) assert.ok(t.includes(w), w)
+  for (const w of ['references', 'lesson', 'escalated_to', 'asked_at', 'task (the task in one line)', 'kind', 'status (done, open or waiting)', '1,500 characters', 'pass company "mbp"', 'is refused']) assert.ok(t.includes(w), w)
   assert.ok(!t.includes('3,000'))
 })
 
