@@ -6,7 +6,7 @@ description: 'Solves a work problem with the person, and if Claude cannot, sends
 
 Sid asked that everyone explains their problem to their own Claude first. Most problems end here.
 
-1. **Try to solve it.** Use the connectors you have (staff app, Sutra, Machau Chat, the others the person has): look at the real order, stock, listing or screen, find the cause, and give the person the fix or the next step. If it is solved, say so in two lines and stop. Do not send anything.
+1. **Try to solve it.** Use the connectors you have (Machau One, Sutra, Machau Chat, the others the person has): look at the real order, stock, listing or screen, find the cause, and give the person the fix or the next step. If it is solved, say so in two lines and stop. Do not send anything.
 2. **If you cannot solve it**, draft a problem report with exactly these six parts, in plain short words:
    - **Trying to do:** what the person was trying to do.
    - **Happened instead:** what happened.

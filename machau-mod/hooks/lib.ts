@@ -111,7 +111,7 @@ export function splitMcp(name: string): [string, string] | undefined {
   const rest = name.slice(5)
   const i = rest.indexOf('__')
   // A connector this plugin carries shows up as plugin_machau-mod_<name>; it is the same connector as one added by hand. Some apps name the Machau Chat connector machau-chats (Paramjeet's, 28 Nov): the same connector.
-  return i > 0 ? [rest.slice(0, i).replace(/^plugin_machau-mod_/, '').replace(/^machau-chats$/, 'machau-chat'), rest.slice(i + 2)] : undefined
+  return i > 0 ? [rest.slice(0, i).replace(/^plugin_machau-mod_/, '').replace(/^machau-chats$/, 'machau-chat').replace(/^machau[-_]one$/i, 'bamboostan-app'), rest.slice(i + 2)] : undefined
 }
 
 /** The same server under its two spellings: "claude.ai Meta MCP" (a heading) and "claude_ai_Meta_MCP" (a tool name). */
@@ -276,7 +276,7 @@ export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
 
 // ---------- version ----------
-export const VERSION = '1.8.0' // the same number as .claude-plugin/plugin.json (a test checks it)
+export const VERSION = '1.8.1' // the same number as .claude-plugin/plugin.json (a test checks it)
 
 // ---------- which computer ----------
 // chrome.sh (a background tab in the person's own signed-in Chrome) exists on a Mac only, so the wording that points
@@ -931,7 +931,7 @@ export const tooShortWakeup = (tool: string, e: Record<string, unknown>) => {
 // ---------- company connectors (1.7.0): the addresses are in .mcp.json; people sign in as themselves ----------
 /** The company connectors a person is expected to have, by the name Claude sees. Addresses only: no key, token or id. */
 export const COMPANY_CONNECTORS: ReadonlyArray<{ name: string; address: string; what: string; bundled: boolean }> = [
-  { name: 'bamboostan-app', address: 'https://app.bamboostan.com/api/mcp', what: 'staff app tools (your rights come from the staff access list)', bundled: true },
+  { name: 'bamboostan-app', address: 'https://app.bamboostan.com/api/mcp', what: 'Machau One, the one company connector for Bamboostan: staff app tools, Flipkart, Higgsfield and more; each person sees only what their rights allow', bundled: true },
   { name: 'sutra', address: 'https://sutra.bamboostan.com/api/mcp', what: 'Sutra (your rights are your Sutra role; leaving = deactivation in Sutra)', bundled: true },
   // Every call re-reads the person's company membership (personContext), and removal deletes their personal keys: a removed person is refused.
   { name: 'machau-chat', address: 'https://chat.machau.in/api/mcp', what: 'Machau Chat (acts as you; ends when you are removed from the company)', bundled: true },
@@ -985,7 +985,7 @@ export const checkAsk = (c: CheckState) => {
     `(2) Company connectors: the plugin sees these connected now: ${c.connectors.length ? c.connectors.join(', ') : 'none'}. Expected today: ${EXPECTED_CONNECTORS.join(', ')}. Run \`claude mcp list\` and say for each whether it is connected or needs a sign-in (type /mcp). Engage and Company Brain join later; do not call them missing. ` +
     `(3) Team work record: ${c.enrolled ? 'enrolled as ' + c.member : 'not enrolled (HQ gives a one-hour code; type "machau enrol <code>")'}. ` +
     `(4) Role: ${c.role ?? 'not set (type "my role is tech, website, marketing, marketplaces, customer care, accounts or operations")'}. ` +
-    `(5) Start-up load: read the user settings file (~/.claude/settings.json, or %USERPROFILE%\.claude\settings.json on Windows) and say whether env.ENABLE_TOOL_SEARCH is "false" or CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS is set (then every connector tool loads at the start: the staff app alone is about 35,000 to 47,000 tokens); otherwise tools are held back. Tell the person to type /context and read the MCP line (healthy: tool names only, the staff app about 2,000 tokens), and to set Tool access to On demand in claude.ai Settings, Connectors (a manual tap the kit cannot do). Say in one plain line that Claude Code or the Code tab is the lighter place for heavy work. ` +
+    `(5) Start-up load: read the user settings file (~/.claude/settings.json, or %USERPROFILE%\.claude\settings.json on Windows) and say whether env.ENABLE_TOOL_SEARCH is "false" or CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS is set (then every connector tool loads at the start: Machau One alone is about 35,000 to 47,000 tokens); otherwise tools are held back. Tell the person to type /context and read the MCP line (healthy: tool names only, Machau One about 2,000 tokens), and to set Tool access to On demand in claude.ai Settings, Connectors (a manual tap the kit cannot do). Say in one plain line that Claude Code or the Code tab is the lighter place for heavy work. ` +
     `(6) Plugin pieces: ${c.switchesOff.length ? 'these plugin pieces were switched off by the person in their profile: ' + c.switchesOff.join(', ') + '. ' : 'no plugin piece is switched off. '}` +
     `Then end with exactly this last line and nothing after it, so the person can send it to whoever helps them: ${line} (if you found other problems above, replace it with [machau-check] MISSING: followed by the short list). Never print a token or key.`
   )
