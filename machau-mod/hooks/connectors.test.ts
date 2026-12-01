@@ -58,5 +58,5 @@ test('the report-problem skill has the six fixed parts, the first line, and the 
 
 test('the onboard skill covers the steps, the settings and what a kit cannot do', () => {
   const s = readFileSync(fileURLToPath(new URL('../skills/onboard/SKILL.md', import.meta.url)), 'utf8')
-  for (const w of ['claude plugin marketplace update machau', 'claude mcp list', 'ENABLE_TOOL_SEARCH', '%USERPROFILE%', 'On demand', 'machau check', 'What the kit cannot do', 'Never print a key or token']) assert.ok(s.includes(w), w)
+  for (const w of ['claude plugin marketplace update machau', 'claude mcp list', 'ENABLE_TOOL_SEARCH', '%USERPROFILE%', 'On demand', 'machau check', 'What the kit cannot do', 'Never print a key or token', 'at least 8 GB', 'git --version', 'Marketplace \'machau\' not found']) assert.ok(s.includes(w), w)
 })
