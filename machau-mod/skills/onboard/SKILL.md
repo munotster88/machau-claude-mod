@@ -6,11 +6,16 @@ description: 'Sets up this person''s Claude for work at the company, step by ste
 
 You are setting up the person you are talking to. Work through the steps in order. Do each yourself; ask the person only for sign-ins and for their role. Say what you did in one line per step. Never print a key or token. Everything here works on Mac and Windows.
 
+## 0. Before anything (check, do not assume)
+- Memory: at least 8 GB. Check it yourself: Mac `sysctl -n hw.memsize` (bytes), Windows PowerShell `(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory`. On 4 GB, tell the person the heavier set-up (hub structure) is skipped and carry on with the rest.
+- `claude --version` and `git --version` must both answer. "Not recognized" on Windows: open a NEW terminal; if still not, sign out and in, then quit Claude fully from the tray and reopen. Without `winget` or with an admin-password prompt, tell the person to ask IT and carry on with the steps that do not need it.
+- A first install on a new laptop is `claude plugin marketplace add munotster88/machau-claude-mod` then `claude plugin install machau-mod@machau`. "Marketplace 'machau' not found" means it was never added: use these two, not "update".
+
 ## 1. The plugin
 Run `claude plugin marketplace update machau`, then `claude plugin list`. Say which machau-mod version is installed. If it is not the latest, run `claude plugin update machau-mod@machau` and tell the person to close and reopen Claude when you are done with the other steps.
 
 ## 2. Company connectors (they sign in as themselves; nothing to paste)
-Run `claude mcp list`. The plugin brings Machau One (the company connector: staff app tools and more), Sutra and Machau Chat. Start with `company_what_can_i_do` to see what the person can do. For each one that says "Needs authentication", tell the person to type `/mcp`, pick it, and sign in with their company Google account (Sutra: their Sutra sign-in). Wait for them. Engage and Company Brain join in a later version: say so, do not call them missing. Google's own connectors (Gmail, Drive, Calendar, Docs, Sheets, Slides): the person adds the ones they use themselves, in Settings, Connectors; offer to explain it.
+Run `claude mcp list`. The plugin brings Machau One (the company connector: staff app tools and more), Sutra and Machau Chat. Start with `company_what_can_i_do` to see what the person can do. For each one that says "Needs authentication", tell the person to type `/mcp`, pick it, and sign in with their company Google account (Sutra: their Sutra sign-in). Wait for them. Engage and Company Brain join in a later version: say so, do not call them missing. Company Brain is also narrowed for staff and paused for some people: if it answers "confidential" or is refused, that is access control, not a fault. Google's own connectors (Gmail, Drive, Calendar, Docs, Sheets, Slides): the person adds the ones they use themselves, in Settings, Connectors; offer to explain it.
 
 ## 3. Their role
 Ask once: "What is your role: tech, website, marketing, marketplaces, customer care, accounts or operations?" Their answer sets which connectors are checked for them.
