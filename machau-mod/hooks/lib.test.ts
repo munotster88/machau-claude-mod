@@ -376,7 +376,7 @@ test('secret mask: a Supabase service-role key, by its shape and by its name', (
 
 // ---------- 1.3.0: task inbox, role kit check, shared company rules ----------
 import {
-  INBOX_EVERY_MS, INBOX_SECTION, KIT_MARK, ROLE_KITS, ROLES, dayOf, founderEmailOf, inboxDue, isMachauChatTool, kitCheck, kitSection, kitStateFor,
+  INBOX_EVERY_MS, INBOX_SECTION, KIT_MARK, ROLE_KITS, ROLES, dayOf, founderEmailOf, inboxDue, isMachauChatTool, isSendMessage, kitCheck, kitNames, kitSection, kitStateFor,
   kitToldIn, readProfile, roleFrom, roleOf, techDeskOf,
 } from './lib.ts'
 import { RULES_LINES, rulesSection } from './rules.ts'
@@ -404,9 +404,43 @@ test('the kit check reads one day of stamps: missing, due and already reported',
   assert.deepEqual([...st.ok], ['machau-chat'], 'yesterday does not count')
   assert.deepEqual([...st.told], ['engage'])
   const c = kitCheck('marketing', ['mcp__machau-chat__list_tasks', 'mcp__company-brain-cloud__brain_ask'], st)
-  assert.deepEqual(c.missing, ['engage'])
+  assert.deepEqual(c.missing, [], 'engage is missing, but the desk was told today: quiet until tomorrow')
   assert.deepEqual(c.due, ['company-brain-cloud'])
   assert.deepEqual(c.told, ['engage'])
+  assert.deepEqual(kitCheck('marketing', ['mcp__machau-chat__list_tasks'], kitStateFor('', day)).missing, ['company-brain-cloud', 'engage'], 'nothing told yet')
+})
+
+test('a connector is known under the names people really have: another name, or a bare id with its own tools', () => {
+  const day = '2026-12-05'
+  // As seen on one computer, 5 Dec: Machau Chat is listed by its id, the Company Brain as company-brain and once more by id.
+  const tools = [
+    'mcp__11111111-2222-4333-8444-555555555555__list_chats', 'mcp__11111111-2222-4333-8444-555555555555__send_message', 'mcp__11111111-2222-4333-8444-555555555555__list_tasks',
+    'mcp__company-brain__brain_ask', 'mcp__66666666-7777-4888-9999-000000000000__brain_ask',
+    'mcp__aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee__send_message', 'mcp__sutra__sutra_whoami', 'Bash',
+  ]
+  const named = kitNames(tools)
+  assert.equal(named.get('11111111-2222-4333-8444-555555555555'), 'machau-chat')
+  assert.equal(named.get('company-brain'), 'company-brain-cloud')
+  assert.equal(named.get('66666666-7777-4888-9999-000000000000'), 'company-brain-cloud')
+  assert.equal(named.get('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'), 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'an id with one matching tool only is not Machau Chat')
+  assert.equal(named.get('sutra'), 'sutra')
+  assert.equal(kitNames(['mcp__machau-chat-sid__list_chats', 'mcp__machau-chat-sid__send_message', 'mcp__machau-chat-sid__list_tasks']).get('machau-chat-sid'), 'machau-chat-sid', "another person's connector is not this person's Machau Chat")
+  const c = kitCheck('tech', tools, kitStateFor('', day))
+  assert.deepEqual(c.missing, ['aws-mcp', 'plugin_cloudflare_cloudflare'])
+  assert.deepEqual(c.due, ['machau-chat', 'company-brain-cloud'])
+})
+
+test('once the desk has been told about every failing connector today, the check says nothing', () => {
+  const day = '2026-12-05'
+  const tools = ['mcp__machau-chat__list_tasks', 'mcp__company-brain__brain_ask']
+  const file = [`ok ${day} machau-chat`, `ok ${day} company-brain-cloud`, `told ${day} aws-mcp`, `told ${day} plugin_cloudflare_cloudflare`].join('\n')
+  assert.equal(kitSection('tech', kitCheck('tech', tools, kitStateFor(file, day)), 'the founder'), undefined)
+  const next = kitSection('tech', kitCheck('tech', tools, kitStateFor(file, '2026-12-06')), 'the founder')
+  assert.ok(next?.includes('Not connected in this session: aws-mcp, plugin_cloudflare_cloudflare.'), 'the next day it is checked again')
+  assert.equal(isSendMessage('mcp__11111111-2222-4333-8444-555555555555__send_message'), true)
+  assert.equal(isSendMessage('mcp__machau-chat__send_message'), true)
+  assert.equal(isSendMessage('mcp__machau-chat__get_messages'), false)
+  assert.equal(isSendMessage('Bash'), false)
 })
 
 test('a kit whose connectors all answered today has no section; a failing one gets the desk and the one line', () => {

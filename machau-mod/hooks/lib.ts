@@ -276,7 +276,7 @@ export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
 
 // ---------- version ----------
-export const VERSION = '1.8.2' // the same number as .claude-plugin/plugin.json (a test checks it)
+export const VERSION = '1.8.3' // the same number as .claude-plugin/plugin.json (a test checks it)
 
 // ---------- which computer ----------
 // chrome.sh (a background tab in the person's own signed-in Chrome) exists on a Mac only, so the wording that points
@@ -695,6 +695,32 @@ export const ROLE_KITS: Readonly<Record<Role, readonly string[]>> = {
   operations: [...COMMON_CONNECTORS, 'bamboostan-app'],
 }
 
+// A kit names each connector once, but a session can show it under another name: the app lists a claude.ai connector by
+// the title the person gave it or by its bare id (seen on 5 Dec: Machau Chat as mcp__<id>__send_message), and the
+// Company Brain is company-brain on most computers. So a connector is known by its names, and one shown as a bare id
+// by the tools that only it has. A new name for a connector is one more entry here.
+const KIT_NAMES: ReadonlyArray<{ kit: string; names: RegExp; tools: readonly string[] }> = [
+  { kit: 'machau-chat', names: /^machau[-_]chats?$/i, tools: ['list_chats', 'send_message', 'list_tasks'] },
+  { kit: 'company-brain-cloud', names: /^company[-_]brain(?:[-_]cloud)?$/i, tools: ['brain_ask'] },
+]
+const BARE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
+/** Each connector of this session (the server part of its tools) -> the kit's name for it; one no kit knows keeps its own name. */
+export function kitNames(tools: readonly string[]): Map<string, string> {
+  const by = new Map<string, Set<string>>()
+  for (const t of tools) {
+    const p = splitMcp(t)
+    if (!p) continue
+    const has = by.get(p[0]) ?? new Set<string>()
+    by.set(p[0], has.add(p[1]))
+  }
+  const out = new Map<string, string>()
+  for (const [server, has] of by) {
+    const known = KIT_NAMES.find(k => k.names.test(server) || (BARE_ID.test(server) && k.tools.every(t => has.has(t))))
+    out.set(server, known?.kit ?? server)
+  }
+  return out
+}
+
 /** "my role is marketing" -> 'marketing'; anything else is not a role. */
 export function roleFrom(text: string): Role | undefined {
   const m = /^\s*my role is\s+(.+?)[.\s]*$/i.exec(text)
@@ -730,18 +756,22 @@ const KIT_TOLD = /\[machau-mod kit check\] connector not working: ([A-Za-z0-9_-]
 /** The connector a message to the desk reports, when it is the kit check's own message. */
 export const kitToldIn = (text: string): string | undefined => KIT_TOLD.exec(text)?.[1]
 
-/** What the kit check has to do now: connectors missing from this session, ones not yet answering today, and the ones already reported today. */
+/** What the kit check has to do now: connectors missing from this session, ones not yet answering today, and the ones already reported today.
+ *  A connector the desk has been told about today is left out of both lists: the check is quiet about it until tomorrow. */
 export function kitCheck(role: Role, tools: readonly string[], st: KitState) {
-  const have = new Set(tools.map(t => splitMcp(t)?.[0]).filter((s): s is string => s !== undefined))
+  const have = new Set(kitNames(tools).values())
   const kit = ROLE_KITS[role]
   return {
-    missing: kit.filter(c => !have.has(c)),
-    due: kit.filter(c => have.has(c) && !st.ok.has(c)),
+    missing: kit.filter(c => !have.has(c) && !st.told.has(c)),
+    due: kit.filter(c => have.has(c) && !st.ok.has(c) && !st.told.has(c)),
     told: kit.filter(c => st.told.has(c)),
   }
 }
+/** A message send on any connector. The kit-check message is known by its own first words, so the "told today" stamp
+ *  does not depend on the name Machau Chat has on this computer. */
+export const isSendMessage = (tool: string) => splitMcp(tool)?.[1] === 'send_message'
 
-/** The instructions for this session's check, or undefined when every connector of the kit has answered today. */
+/** The instructions for this session's check, or undefined when every connector of the kit has answered today or has been reported today. */
 export function kitSection(role: Role, c: { missing: string[]; due: string[]; told: string[] }, desk: string): string | undefined {
   if (c.missing.length === 0 && c.due.length === 0) return undefined
   const lines = [`Role kit check (machau-mod), role "${role}".`]

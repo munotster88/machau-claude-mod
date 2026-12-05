@@ -12,9 +12,10 @@ const WIN = process.platform === 'win32'
 const MAC = process.platform === 'darwin'
 type Handler = (dollar: unknown, e: Record<string, unknown>, next: (e: Record<string, unknown>) => Promise<Record<string, unknown>>) => Promise<Record<string, unknown>>
 
-/** A fresh copy of the mod with its own scratch home folder. `reading` replaces the computer's real memory reading. */
-async function load(reading?: () => string) {
-  const home = mkdtempSync(join(tmpdir(), 'machau-mod-reg-'))
+/** A fresh copy of the mod with its own scratch home folder. `reading` replaces the computer's real memory reading;
+ *  `sameHome` is the home folder of an earlier copy: the next session on the same computer. */
+async function load(reading?: () => string, sameHome?: string) {
+  const home = sameHome ?? mkdtempSync(join(tmpdir(), 'machau-mod-reg-'))
   const env = { ...process.env, HOME: home, USERPROFILE: home }
   const sent: string[] = []
   const commands: unknown[] = []
@@ -239,6 +240,35 @@ test('a kit-check message to the desk is remembered, so the desk hears about a c
   await m.call('tool.call', { tool: 'mcp__machau-chat__send_message', text: '[machau-mod kit check] connector not working: engage. timed out' }, {})
   const told = (await m.logged('roleKitCheck', lines => lines.some(l => l.detail.told))).find(l => l.detail.told)
   assert.equal(told?.detail.told, 'engage')
+})
+
+test('Machau Chat listed by its bare id: it is not reported missing, its answer is stamped, and the desk message is remembered', async () => {
+  const id = '11111111-2222-4333-8444-555555555555'
+  const tools = [`mcp__${id}__list_chats`, `mcp__${id}__send_message`, `mcp__${id}__list_tasks`, 'mcp__company-brain__brain_ask']
+  const m = await load()
+  await m.call('prompt.submit', { origin: { kind: 'human' }, text: 'my role is tech' }, {})
+  await m.logged('roleKitCheck', lines => lines.some(l => l.detail.picked))
+  const r = await m.call('prompt.compose', { tools }, { sections: [] })
+  const kit = r.sections.find((s: { id: string }) => s.id === 'machau-mod:role-kit')
+  assert.ok(String(kit?.text).includes('Not connected in this session: aws-mcp, plugin_cloudflare_cloudflare.'), 'Machau Chat and the Company Brain are here under other names')
+  await m.call('tool.call', { tool: `mcp__${id}__list_chats` }, { result: { stdout: '[]' } })
+  const ok = (await m.logged('roleKitCheck', lines => lines.some(l => l.detail.answered))).find(l => l.detail.answered)
+  assert.equal(ok?.detail.answered, 'machau-chat')
+  await m.call('tool.call', { tool: `mcp__${id}__send_message`, text: '[machau-mod kit check] connector not working: aws-mcp. It is not in the connector list.' }, {})
+  await m.call('tool.call', { tool: `mcp__${id}__send_message`, text: '[machau-mod kit check] connector not working: plugin_cloudflare_cloudflare. It is not in the connector list.' }, {})
+  // The stamps are written without waiting, one after another: wait until both are in the file.
+  const kitFile = join(m.home, '.local', 'state', 'machau-mod', 'kit')
+  const toldInFile = () => (existsSync(kitFile) ? readFileSync(kitFile, 'utf8').split(String.fromCharCode(10)).map(l => l.trim()).filter(l => l.startsWith('told ')).map(l => l.split(' ')[2]) : [])
+  for (let i = 0; i < 300 && toldInFile().length < 2; i++) await new Promise(r => setTimeout(r, 100))
+  assert.deepEqual(toldInFile(), ['aws-mcp', 'plugin_cloudflare_cloudflare'], 'both stamps are saved, in the order the messages went')
+  const roleFile = join(m.home, '.config', 'machau-mod', 'role')
+  for (let i = 0; i < 300 && !existsSync(roleFile); i++) await new Promise(r => setTimeout(r, 100))
+  // The next session on this computer, the same day: the two were reported, so only the Company Brain is left to check.
+  const later = await load(undefined, m.home)
+  const r2 = await later.call('prompt.compose', { tools }, { sections: [] })
+  const kit2 = r2.sections.find((s: { id: string }) => s.id === 'machau-mod:role-kit')
+  assert.ok(kit2 && !String(kit2.text).includes('Not connected in this session'), 'no second message to the desk')
+  assert.ok(String(kit2.text).includes('company-brain-cloud'))
 })
 
 test('team kit: a first message to a chat that was not read is held once; reading first, or a second try, lets it through', async () => {

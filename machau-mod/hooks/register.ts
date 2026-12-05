@@ -4,7 +4,7 @@ import {
   capacityDeny, chromeDeny, decide, hasLine, hasLiveVerdict, holdReason, isClaudeInChrome, isDeployish, isPlaywright, lastNumberFor, liveClaim,
   maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, routeId, serversIn, shouldDefer,
   sizeMark, smartShrink, startKind, trimInstructions, trimSkills, trimToolList, worthShrinking,
-  INBOX_NUDGE, INBOX_SECTION, ROLE_ASK, ROLE_KITS, dayOf, founderEmailOf, inboxDue, isMachauChatTool, kitCheck, kitSection, kitStateFor, kitToldIn,
+  INBOX_NUDGE, INBOX_SECTION, ROLE_ASK, ROLE_KITS, dayOf, founderEmailOf, inboxDue, isMachauChatTool, isSendMessage, kitCheck, kitNames, kitSection, kitStateFor, kitToldIn,
   CONNECTORS_ASK, asksConnectors, connectorsSeen, asksCheck, checkAsk,
   isProblemReport, problemReportIssue,
   READ_FIRST, POLL_REFUSED, chatIdOfCall, isChatRead, isChatSend, tooShortWakeup,
@@ -82,8 +82,11 @@ const kitNow = ($: Run): Promise<KitState> =>
     .then(o => readHome($, o, KIT_FILE))
     .then(f => kitStateFor(f, dayOf(new Date())))
     .catch(() => ({ ok: new Set<string>(), told: new Set<string>() })))
+// Stamps are written one after another: two kit-check messages sent back to back would otherwise append to the file at
+// the same moment, and on Windows the second writer is refused and its stamp lost (the desk would be told again).
+let kitWrite: Promise<void> = Promise.resolve()
 const kitStamp = ($: Run, kind: 'ok' | 'told', server: string) =>
-  os($).then(o => appendHome($, o, KIT_FILE, `${kind} ${dayOf(new Date())} ${server}`)).catch(() => {})
+  (kitWrite = kitWrite.then(() => os($).then(o => appendHome($, o, KIT_FILE, `${kind} ${dayOf(new Date())} ${server}`)).catch(() => {})))
 
 // Capacity check: when this session last started another, and until when the person's own word sets the check aside.
 const cap = { lastStart: 0, overrideUntil: 0 }
@@ -208,6 +211,8 @@ export const register: Register = on => {
   // Team pieces: whether this session has shown the kit check and the role question, when the inbox was last checked,
   // and whether this session has Machau Chat's task tools at all.
   let kitShown = false
+  // Each connector of this session -> the kit's name for it (a connector can be listed under another name, or a bare id).
+  let kitNamed = new Map<string, string>()
   let roleAsked = false
   let lastInbox = 0
   let inboxHere = false
@@ -354,8 +359,9 @@ export const register: Register = on => {
     // remembered, so the desk hears about one connector once a day.
     // Only calls to a kit's connectors, or the kit-check message, look at the role file (on Windows every look is a
     // slow PowerShell start, and ordinary calls must not wait for one).
-    const kitServer = splitMcp(tool)?.[0]
-    const told0 = isMachauChatTool(tool, 'send_message') ? kitToldIn(JSON.stringify(e)) : undefined
+    const ownName = splitMcp(tool)?.[0]
+    const kitServer = ownName === undefined ? undefined : kitNamed.get(ownName) ?? kitNames([tool]).get(ownName)
+    const told0 = isSendMessage(tool) ? kitToldIn(JSON.stringify(e)) : undefined
     if (e.agentId === undefined && (kitServer !== undefined && KIT_SERVERS.has(kitServer) || told0) && (await sw($)).roleKitCheck && !r.isError) {
       const server = kitServer
       const role = await roleNow($)
@@ -563,6 +569,7 @@ export const register: Register = on => {
       if (lastInbox === 0) lastInbox = Date.now()
       sections = [...sections, { id: 'machau-mod:task-inbox', text: INBOX_SECTION, scope: 'session' as const }]
     }
+    if (set.roleKitCheck) kitNamed = kitNames(e.tools)
     if (set.roleKitCheck && !kitShown) {
       const role: Role | undefined = await roleNow($)
       if (!role) {
