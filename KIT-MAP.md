@@ -47,6 +47,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | strip | v2 |  | Mac app hook; the needs-you page replaces it in v1 | 2026-11-28 |
 | scoreboard | in-team | events.jsonl log | Same local log | 2026-11-28 |
 | keysclip | sid-only | | Sid's key store and clipboard helper (Mac) | 2026-11-28 |
+| verifyguard | sid-only | | Needs Sid's Codex sign-in (ChatGPT subscription) and ~/os/bin/verify.py; staff have neither. Revisit when the team has a shared tester account | 2026-12-06 |
 | hq back office | v1 | skill my-hq (back office off by default) | Hook-driven traffic takeover is Sid's; the team version is a plain second session the person starts | 2026-11-28 |
 | hand-over watch | sid-only | | Needs an HQ registry with desks; a staff member's Claude has no desks to hand work to. A generic version (a job handed to another session shows its start or says blocked) is a v2 idea | 2026-11-28 |
 | call Sid | v2 | | The generic core (speak and show a banner on the person's own computer when their Claude truly needs them, once per matter, not at night, with the same no-nagging rules) is useful for the team later; the phone push and the list page are Sid's own set-up | 2026-11-29 |
@@ -63,4 +64,3 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | company connectors | v1 | .mcp.json (staff app) + skill connectors + `machau connectors` (1.7.0) | staff app, Sutra and Machau Chat carried; Engage and Brain wait: they fail the leaver test | 2026-11-28 |
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
-| verifyguard | sid-only | | Needs Sid's Codex sign-in (ChatGPT subscription) and ~/os/bin/verify.py; staff have neither. Revisit when the team has a shared tester account | 2026-12-06 |
