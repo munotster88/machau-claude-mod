@@ -33,6 +33,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | daily round | sid-only |  | NeoSapien digest, Sid only | 2026-11-28 |
 | desk keeper | v2 |  | Only with desks | 2026-11-28 |
 | memory line | sid-only |  | Mac memory pressure line | 2026-11-28 |
+| timeout | v2 |  | GNU timeout for Macs (macOS has none; 146 failed commands in Sid's sessions, 2 Nov-7 Dec); Mac staff gain it, Windows needs another shim | 2026-12-07 |
 | deskguard | v2 |  | Only with HQ and desks | 2026-11-28 |
 | waiting-list check | v2 |  | Follows the waiting list once it runs for staff | 2026-11-28 |
 | hq wake-ups | v2 |  | Only with HQ and desks | 2026-11-28 |
