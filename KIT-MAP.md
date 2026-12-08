@@ -61,6 +61,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | improvement loop | sid-only | | Plan cards for the founder's own yes on his Live List, built by his HQ session from his radar; staff do not approve company plans | 2026-12-08 |
 | hqFilter | sid-only | | Holds sub-session notes that ask nothing and batches them for an HQ session; needs an HQ registry, which staff do not have | 2026-12-09 |
 | hqHealth | sid-only | | Watches the founder's HQ, its scheduled jobs and desks on his Mac; staff have no HQ | 2026-12-09 |
+| outGuard | v2 | | Private-topic, mail-address and read-before-send checks are useful for staff; each person needs their own topic list and address list first | 2026-12-09 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
