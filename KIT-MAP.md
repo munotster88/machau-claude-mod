@@ -56,6 +56,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | call Sid | v2 | | The generic core (speak and show a banner on the person's own computer when their Claude truly needs them, once per matter, not at night, with the same no-nagging rules) is useful for the team later; the phone push and the list page are Sid's own set-up | 2026-11-29 |
 | chromeStaysBack | sid-only | | Depends on chrome.sh and AppleScript on the Mac; the team kit's chrome.sh is a trimmed helper and Chrome control is not part of kit v1 | 2026-11-30 |
 | nightly hq reset | sid-only | | Needs an HQ registry and a session that clears itself every night with the app's session tool; a staff member's Claude has no long-running HQ session | 2026-12-04 |
+| sidAnswered | sid-only | | Replies on Sid's own account by his desks; staff Claudes do not reply on someone else's behalf | 2026-12-08 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
