@@ -58,6 +58,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | nightly hq reset | sid-only | | Needs an HQ registry and a session that clears itself every night with the app's session tool; a staff member's Claude has no long-running HQ session | 2026-12-04 |
 | sidAnswered | sid-only | | Replies on Sid's own account by his desks; staff Claudes do not reply on someone else's behalf | 2026-12-08 |
 | figureGuard | v2 | | A figure that disagrees with one already given goes back to be reconciled; staff need a ledger per person and their own sources first | 2026-12-08 |
+| chromeguard | v2 | | Staff use chrome.sh too, so the same hijack can hit them; needs Chrome for Testing installed and CHROME_PATH set on staff Macs first | 2026-12-09 |
 | improvement loop | sid-only | | Plan cards for the founder's own yes on his Live List, built by his HQ session from his radar; staff do not approve company plans | 2026-12-08 |
 | big cards broken down | sid-only | | Breaks a big card on the founder's own Kabir list into parts he answers one at a time; his list and HQ only | 2026-12-09 |
 | askGate + question rules | sid-only | | Checks every question put to the founder (his call at all, real choices, a way to say no) on his own Kabir list; staff ask each other directly | 2026-12-09 |
