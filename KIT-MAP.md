@@ -62,6 +62,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | hqFilter | sid-only | | Holds sub-session notes that ask nothing and batches them for an HQ session; needs an HQ registry, which staff do not have | 2026-12-09 |
 | hqHealth | sid-only | | Watches the founder's HQ, its scheduled jobs and desks on his Mac; staff have no HQ | 2026-12-09 |
 | outGuard | v2 | | Private-topic, mail-address and read-before-send checks are useful for staff; each person needs their own topic list and address list first | 2026-12-09 |
+| hq operations | sid-only |  | Splits Sid's own HQ into the session he types in and one that takes automatic wake-ups; no one else runs an HQ with desks and an agent | 2026-12-09 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
