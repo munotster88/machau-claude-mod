@@ -16,6 +16,7 @@ export const RULES_LINES = [
   'Payment-related emails copy the founder: {FOUNDER}.',
   '"Message" means Machau Chat, unless the person says email.',
   'Say what you could not verify.',
+  'In any repo that ships an app, site, server or bot, follow the performance standard (mbppl/.github, PERFORMANCE-STANDARD.md): instant open from the device (cache-first, versioned assets, last data first); compute shared figures once, recompute only when data changed; push changes, never poll; one request per screen, heavy jobs off the request path; state server calls and DB time per screen before and after in the PR.',
 ]
 
 /** The rules as one short section, with the founder's address from the person's profile (or a note to ask for it). */
