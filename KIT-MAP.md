@@ -59,6 +59,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | sidAnswered | sid-only | | Replies on Sid's own account by his desks; staff Claudes do not reply on someone else's behalf | 2026-12-08 |
 | figureGuard | v2 | | A figure that disagrees with one already given goes back to be reconciled; staff need a ledger per person and their own sources first | 2026-12-08 |
 | improvement loop | sid-only | | Plan cards for the founder's own yes on his Live List, built by his HQ session from his radar; staff do not approve company plans | 2026-12-08 |
+| big cards broken down | sid-only | | Breaks a big card on the founder's own Kabir list into parts he answers one at a time; his list and HQ only | 2026-12-09 |
 | hqFilter | sid-only | | Holds sub-session notes that ask nothing and batches them for an HQ session; needs an HQ registry, which staff do not have | 2026-12-09 |
 | hqHealth | sid-only | | Watches the founder's HQ, its scheduled jobs and desks on his Mac; staff have no HQ | 2026-12-09 |
 | outGuard | v2 | | Private-topic, mail-address and read-before-send checks are useful for staff; each person needs their own topic list and address list first | 2026-12-09 |
