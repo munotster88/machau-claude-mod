@@ -68,6 +68,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | outGuard | v2 | | Private-topic, mail-address and read-before-send checks are useful for staff; each person needs their own topic list and address list first | 2026-12-09 |
 | hq operations | sid-only |  | Splits Sid's own HQ into the session he types in and one that takes automatic wake-ups; no one else runs an HQ with desks and an agent | 2026-12-09 |
 | toclaude | sid-only |  | Hands Sid's shared phone screenshots in his "To Claude" chat to his HQ session as saved files; needs his HQ registry and his Kabir agent | 2026-12-09 |
+| rosterguard | decided-no |  | not in team kit: HQ-only guard (MBP HQ may not start one-off sessions; the roster is Sid's MBP set-up) | 2026-12-11 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
@@ -79,4 +80,3 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | company connectors | v1 | .mcp.json (staff app) + skill connectors + `machau connectors` (1.7.0) | staff app, Sutra and Machau Chat carried; Engage and Brain wait: they fail the leaver test | 2026-11-28 |
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
-| rosterguard | decided-no |  | not in team kit: HQ-only guard (MBP HQ may not start one-off sessions; the roster is Sid's MBP set-up) | 2026-12-11 |
