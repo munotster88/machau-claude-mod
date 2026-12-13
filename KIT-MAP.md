@@ -70,6 +70,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | hq operations | sid-only |  | Splits Sid's own HQ into the session he types in and one that takes automatic wake-ups; no one else runs an HQ with desks and an agent | 2026-12-09 |
 | toclaude | sid-only |  | Hands Sid's shared phone screenshots in his "To Claude" chat to his HQ session as saved files; needs his HQ registry and his Kabir agent | 2026-12-09 |
 | rosterguard | decided-no |  | not in team kit: HQ-only guard (MBP HQ may not start one-off sessions; the roster is Sid's MBP set-up) | 2026-12-11 |
+| hqdelegate | decided-no |  | not in team kit: HQ-only guard that makes MBP HQ hand its work out (MBP HQ set-up; no team HQ) | 2026-12-13 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
