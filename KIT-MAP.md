@@ -72,6 +72,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | rosterguard | decided-no |  | not in team kit: HQ-only guard (MBP HQ may not start one-off sessions; the roster is Sid's MBP set-up) | 2026-12-11 |
 | hqdelegate | decided-no |  | not in team kit: HQ-only guard that makes MBP HQ hand its work out (MBP HQ set-up; no team HQ) | 2026-12-13 |
 | agent questions | sid-only |  | Wakes Sid's HQ operations session once with a desk's needs_sid or blocked line or next-step question; needs his HQ registry with fixed desks, which staff do not have | 2026-12-14 |
+| passline | sid-only |  | Lets a named list of people reach Sid's HQ while his autopause is on; needs his live chat feed, his HQ registry and his pause | 2026-12-14 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
