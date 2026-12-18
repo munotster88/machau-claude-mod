@@ -75,6 +75,8 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | passline | sid-only |  | Lets a named list of people reach Sid's HQ while his autopause is on; needs his live chat feed, his HQ registry and his pause | 2026-12-14 |
 | memoryall | sid-only |  | Sid's own memory stores, logins and tools on his Mac | 2026-12-18 |
 | hqline | decided-no |  | Sid's HQ only: lets needs_sid, blocked and urgent lines from the fixed desks and agents reach main HQ through the autopause (off by default); needs his HQ registry and pause | 2026-12-17 |
+| wrapupguard | sid-only |  | Refuses a question in the next-step box of Sid's role sessions (his role folders and his waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
+| dnd | v2 |  | General per-session do-not-disturb queue (held wake-ups, held messages, one digest); useful for any manager session, but port it after a week of Sid using it | 2026-12-18 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
@@ -86,5 +88,3 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | company connectors | v1 | .mcp.json (staff app) + skill connectors + `machau connectors` (1.7.0) | staff app, Sutra and Machau Chat carried; Engage and Brain wait: they fail the leaver test | 2026-11-28 |
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
-| wrapupguard | sid-only |  | Refuses a question in the next-step box of Sid's role sessions (his role folders and his waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
-| dnd | v2 |  | General per-session do-not-disturb queue (held wake-ups, held messages, one digest); useful for any manager session, but port it after a week of Sid using it | 2026-12-18 |
