@@ -80,6 +80,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | finalaskguard | sid-only |  | Sends back a question left at the end of a role session's reply (Sid's role folders and waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
 | waitguard | v2 |  | Refuses timer, cron, scheduled-task, /loop and sleep-loop waits for a person, mail or chat and points to wait-for; port once the team has its own wait-for | 2026-12-18 |
 | planguard | v1 | planGuard (reads the person's own company register only) | CTO 18 Dec 2026: only adds one line of context when a call talks of a free tier or signing up and names a vendor on the session company's register of paid plans; never blocks; no register means nothing. Needs the company's subscriptions page | 2026-12-18 |
+| knowledgeguard | sid-only |  | CTO 19 Dec 2026: the knowledge guard, content placement and nightly audit rest on memory-all (mem.py decide, the sorter) and Sid's company folders, which the team kit does not carry; revisit when memory-all reaches the team | 2026-12-19 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
@@ -91,4 +92,3 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | company connectors | v1 | .mcp.json (staff app) + skill connectors + `machau connectors` (1.7.0) | staff app, Sutra and Machau Chat carried; Engage and Brain wait: they fail the leaver test | 2026-11-28 |
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
-| knowledgeguard | sid-only |  | CTO 19 Dec 2026: the knowledge guard, content placement and nightly audit rest on memory-all (mem.py decide, the sorter) and Sid's company folders, which the team kit does not carry; revisit when memory-all reaches the team | 2026-12-19 |
