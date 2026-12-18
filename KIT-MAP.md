@@ -78,6 +78,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | wrapupguard | sid-only |  | Refuses a question in the next-step box of Sid's role sessions (his role folders and his waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
 | dnd | v2 |  | General per-session do-not-disturb queue (held wake-ups, held messages, one digest); useful for any manager session, but port it after a week of Sid using it | 2026-12-18 |
 | finalaskguard | sid-only |  | Sends back a question left at the end of a role session's reply (Sid's role folders and waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
+| waitguard | v2 |  | Refuses timer, cron, scheduled-task, /loop and sleep-loop waits for a person, mail or chat and points to wait-for; port once the team has its own wait-for | 2026-12-18 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
