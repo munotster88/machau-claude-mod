@@ -73,6 +73,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | hqdelegate | decided-no |  | not in team kit: HQ-only guard that makes MBP HQ hand its work out (MBP HQ set-up; no team HQ) | 2026-12-13 |
 | agent questions | sid-only |  | Wakes Sid's HQ operations session once with a desk's needs_sid or blocked line or next-step question; needs his HQ registry with fixed desks, which staff do not have | 2026-12-14 |
 | passline | sid-only |  | Lets a named list of people reach Sid's HQ while his autopause is on; needs his live chat feed, his HQ registry and his pause | 2026-12-14 |
+| memoryall | sid-only |  | Sid's own memory stores, logins and tools on his Mac | 2026-12-18 |
 | hqline | decided-no |  | Sid's HQ only: lets needs_sid, blocked and urgent lines from the fixed desks and agents reach main HQ through the autopause (off by default); needs his HQ registry and pause | 2026-12-17 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
