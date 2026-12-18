@@ -84,6 +84,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | jobguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice): converts hidden background commands to `~/os/bin/job run` (tmux session jobs) and timed outside waits to `wait-for`; rests on Sid's ~/os scripts, tmux and the CTO's watcher; revisit if the team gets its own job runner | 2026-12-19 |
 | mergeguard | sid-only |  | CTO 19 Dec 2026: converts a bypass merge (`gh pr merge --admin`, the REST merge endpoint) to `~/os/bin/pr-merge`, which checks Jarvis and resolves Jarvis's fixed threads; rests on Sid's ~/os and the Jarvis reviewer; revisit if the team repos get the same ruleset and reviewer | 2026-12-19 |
 | clockguard | v2 |  | CTO 19 Dec 2026 (Sid 01:26): rewrites invented clock labels in log lines and adds one line of context when work is parked to a later time with no real wait; never blocks; port with the team's own CURRENT and wake tools | 2026-12-19 |
+| frontmatterautofill | sid-only |  | Role note metadata depends on Sid's folder layout and chief ownership map. | 2026-12-19 |
 | sidreviewguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice 01:00): after LIVE, "done" needs a Codex-as-Sid review PASS (~/os/bin/sid-review); needs Sid's Codex sign-in and his own rules and decisions, which staff have neither of. Revisit with a shared tester account | 2026-12-19 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
