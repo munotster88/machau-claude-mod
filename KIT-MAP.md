@@ -6,6 +6,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 
 | piece | status | team equivalent | reason | date |
 |---|---|---|---|---|
+| sharepages | sid-only |  | Shares pages through Sid's own claude.ai account in his Chrome | 2026-12-19 |
 | liveguard | in-team | liveGuard (off by default) | Same guard; needs ship-check.py, so off for staff | 2026-11-28 |
 | noclaudeinchrome | in-team | noClaudeInChrome (off) | Refuses the Chrome extension tools | 2026-11-28 |
 | adsguard | sid-only |  | Sid's Google Ads limits and tools | 2026-11-28 |
