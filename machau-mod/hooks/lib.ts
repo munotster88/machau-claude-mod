@@ -809,7 +809,7 @@ export const isMachauChatTool = (tool: string, name?: string) => {
 }
 
 /** The profile file, read tolerantly: a bad file means no settings, never an error. */
-export type Profile = { switches?: Record<string, boolean>; founderEmail?: string; desks?: { techAccess?: string }; member?: string; area?: string }
+export type Profile = { managerId?: string; switches?: Record<string, boolean>; founderEmail?: string; desks?: { techAccess?: string }; member?: string; area?: string }
 export function readProfile(raw: string): Profile {
   try {
     const p = JSON.parse(raw.replace(/^﻿/, '')) as Profile
@@ -1019,4 +1019,26 @@ export const checkAsk = (c: CheckState) => {
     `(6) Plugin pieces: ${c.switchesOff.length ? 'these plugin pieces were switched off by the person in their profile: ' + c.switchesOff.join(', ') + '. ' : 'no plugin piece is switched off. '}` +
     `Then end with exactly this last line and nothing after it, so the person can send it to whoever helps them: ${line} (if you found other problems above, replace it with [machau-check] MISSING: followed by the short list). Never print a token or key.`
   )
+}
+
+// Do not disturb. An explicit user origin wins even when someone pastes a notice.
+export type Delivery = {
+  kind?: string; from?: string; name?: string; server?: string; asUser?: boolean
+  urgent?: boolean; direct?: boolean; question?: boolean; role?: string
+}
+export const asksPending = (s: string) =>
+  /^(?:(?:what(?:['’]?s| is)|anything|any)\s+)?pending(?: items)?(?: for me)?(?: now| please)?[?.!]*$/i.test(s.trim())
+
+export function deliveryKind(origin: Delivery | undefined, text: string, meta: boolean, manager?: string) {
+  const kind = origin?.kind
+  if (origin?.asUser || ['composer', 'bridge', 'human', 'user', 'slack-ping'].includes(kind ?? '')) return 'person'
+  if (!kind || kind === 'sdk' || kind === 'unclassified') {
+    if (!meta && !/^\s*(?:<(?:task-notification|cross-session-message|side-sessions-event|system-reminder)\b|Another Claude session (?:sent|says))/i.test(text)) return 'person'
+  }
+  // Only sender metadata identifies a manager. A name or a claim in the body cannot.
+  const managerChannel = kind === 'channel' && !!manager && manager === origin?.server
+  const boss = managerChannel || kind === 'manager' || origin?.role === 'manager' || (manager && manager === origin?.from)
+  const direct = origin?.direct ?? (managerChannel || ['manager', 'peer', 'peer-send-message'].includes(kind ?? ''))
+  const urgent = origin?.urgent ?? /^\s*(?:\[urgent\]|urgent\s*[:!-])/i.test(text)
+  return boss && direct && urgent && (origin?.question ?? /[?？]/.test(text)) ? 'urgent' : 'update'
 }

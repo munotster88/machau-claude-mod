@@ -1,3 +1,5 @@
+import { Conversation } from './dnd.ts'
+import { asksPending, deliveryKind, type Delivery } from './lib.ts'
 import type { Register } from 'claude-code'
 import {
   CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
@@ -19,6 +21,7 @@ import { appendHome, detect, powershell, readHome, readMachine, text, within, ty
 // These are the team defaults. A person changes them in ~/.config/machau-mod/profile.json, for example
 // { "switches": { "liveGuard": true, "noClaudeInChrome": true } }; the file is read once per session.
 const DEFAULTS = {
+  dnd: true, // one digest after ten quiet minutes, or when the person asks
   liveGuard: false, // "it is live" after a merge/push/deploy needs a ship check that said LIVE (needs ~/os/bin/ship-check.py)
   noClaudeInChrome: false, // refuse Claude in Chrome; chrome.sh or the built-in browser instead
   noBlankChrome: true, // never a new logged-out Chrome window (Playwright); the person's own Chrome or the built-in browser
@@ -183,6 +186,15 @@ async function heartbeat($: Run, set: Switches) {
   void record($, 'heartbeat', { sent: /"ok":\s*true/.test(sent), os: o })
 }
 
+function dndHost($: import('./dnd.ts').DndHost) {
+  return {
+    after: (ms: number, fn: () => void) => $.clock.after(ms, fn),
+    read: (key: string) => $.store.get(key),
+    write: (key: string, value: unknown) => $.store.set(key, value),
+    send: (text: string) => $.prompt.submit({ text }),
+  }
+}
+
 export const register: Register = on => {
   // Live guard: the order of a deploy-like command, a LIVE verdict, and the deploy we already nudged about.
   let tick = 0
@@ -217,6 +229,18 @@ export const register: Register = on => {
   let lastInbox = 0
   let inboxHere = false
 
+  const conversations = new Map<string, Conversation>()
+  function conversation(id: string) {
+    if (!id) return
+    if (!conversations.has(id)) conversations.set(id, new Conversation(id))
+    return conversations.get(id)
+  }
+
+  on('session.start', async ($, e, next) => {
+    if ((await sw($)).dnd) await conversation(await $.session.id().catch(() => ''))?.resume(dndHost($)).catch(() => {})
+    return next(e)
+  })
+
   on('tool.check', async ($, e, next) => {
     if ((await sw($)).noClaudeInChrome && isClaudeInChrome(e.tool)) return { decision: 'deny', reason: chromeDeny((await os($)) === 'mac') }
     if ((await sw($)).noBlankChrome && isPlaywright(String(e.tool))) return { decision: 'deny', reason: playwrightDeny((await os($)) === 'mac') }
@@ -225,12 +249,33 @@ export const register: Register = on => {
 
   // What the person typed, on its way in: "shrink this session" and "start it anyway" are heard here.
   on('prompt.submit', async ($, e, next) => {
-    if (((e as { origin?: { kind?: string } }).origin?.kind ?? 'human') !== 'plugin' && typeof (e as { text?: unknown }).text === 'string' && looksLikeCorrection(String((e as { text?: unknown }).text)) && lastSession) statsFor(lastSession).corrections++
-    // A prompt typed by the person has no origin, or human/user/sdk where the app or `claude -p` passes it in.
-    // A plugin's own nudge and another session's message are left alone.
-    const from = (e as { origin?: { kind?: string } }).origin?.kind
-    const meta = e as { command?: unknown; isMeta?: unknown; text?: unknown }
-    if (meta.command || meta.isMeta || (from !== undefined && !['human', 'user', 'sdk'].includes(from))) return next(e)
+    const origin = e.origin as Delivery | undefined
+    if (origin?.kind === 'plugin' && origin.name === 'machau-mod') return next(e)
+    const who = deliveryKind(origin, e.text ?? '', !!e.isMeta, (await profile($)).managerId)
+    if ((await sw($)).dnd && !e.command) {
+      const queue = conversation(await $.session.id().catch(() => ''))
+      if (who === 'person') {
+        const batch = await queue?.touch(dndHost($), asksPending(plainPrompt(e.text ?? ''))).catch(() => undefined)
+        if (batch) {
+          wrappedThisTurn = false
+          let accepted = false
+          try {
+            const result = await next({ ...e, context: [...(e.context ?? []), batch.text] })
+            accepted = result.drop === undefined
+            return result
+          } finally { await batch.finish(accepted) }
+        }
+      } else if (who === 'update' && !e.attachments?.length) {
+        const source = origin?.name || origin?.from || origin?.kind || 'notice'
+        if (await queue?.hold(dndHost($), source, e.text ?? '').catch(() => false)) {
+          void record($, 'dnd', { held: true })
+          return { drop: 'Held for your pending digest' }
+        }
+      }
+    }
+    if (who !== 'person' || e.command || e.isMeta) return next(e)
+    if (looksLikeCorrection(e.text ?? '') && lastSession) statsFor(lastSession).corrections++
+    const meta = e
     const code = enrolCodeIn(String(meta.text ?? ''))
     if (code) {
       const o = await os($)
@@ -481,8 +526,10 @@ export const register: Register = on => {
       }
     }
     // One nudge per turn end at most. Not awaited: a plugin's prompt runs once the session is idle, after this hook returns.
-    const nudge = (piece: string, detail: unknown, text: string) => {
+    const nudge = async (piece: string, detail: unknown, text: string) => {
       void record($, piece, detail)
+      if (set.dnd && (piece === 'taskInbox' || piece === 'sessionSize') &&
+          await conversation(await $.session.id().catch(() => ''))?.hold(dndHost($), piece, text).catch(() => false)) return r
       void $.prompt.submit({ text }).catch(() => {})
       return r
     }

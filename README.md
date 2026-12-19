@@ -5,6 +5,7 @@ It does nothing in ordinary chat.
 
 | Piece | What it does | Default |
 |---|---|---|
+| Do not disturb | While you chat, notices, agent messages and updates for that session wait together. Ask “what’s pending?” for one digest, or it arrives after 10 minutes without a message from you. Your own messages and urgent direct questions from your manager go through immediately. | on |
 | Secret mask | Keys and passwords in command output are masked before Claude and the saved transcript see them | on |
 | Context trim | Sessions start smaller: big connectors show as one line, long instructions arrive when first needed | on |
 | Model routing | A helper started without a model gets Opus, Sonnet or Haiku by what its work needs | on |
@@ -26,6 +27,12 @@ It does nothing in ordinary chat.
 | Report a problem | Describe a work problem to your Claude: it tries to solve it with your connectors first. If it cannot, it drafts a six-part report (what you were doing, what happened, one real example, how often and cost, what was tried, what would fix it), shows you, and on your yes sends it to Sid in Machau Chat starting with `[problem]`. A report holding a phone number, email or key is held back | on, nothing runs unless you describe a problem |
 
 The founder's address for payment emails and the Tech & Access chat are read from your profile, not from this repo: `"founderEmail": "..."` and `"desks": { "techAccess": "<chat id>" }` (without `desks`, the messages go to the founder's own chat).
+
+### Do not disturb
+
+Each session keeps its queue in Claude’s local plugin storage. Reopening the session restores pending items. A failed save lets the original message through. Messages with attachments also pass through so the attachment stays available. Set `"switches": { "dnd": false }` in your profile to switch this off.
+
+For the urgent exception, the delivery must identify the manager by role or match the profile’s `managerId` to the sender ID or a dedicated manager-only channel server. Never use a shared server as that ID. Mark a direct question `[urgent] Can you confirm the date?` or supply the urgent and question flags. A display name or a claim in the message cannot identify a manager. If the sender is missing, the question waits with the other updates.
 
 ## Mac and Windows
 The same mod runs on both, and nothing else needs installing. It finds out which computer it is on and uses that computer's own shell for its few small files (`sh` on a Mac, PowerShell on Windows).

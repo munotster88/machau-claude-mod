@@ -22,7 +22,17 @@ async function load(reading?: () => string, sameHome?: string) {
   let compacts = 0
   const isReading = (argv: readonly string[]) =>
     argv.some(a => a.includes('hw.memsize')) || (argv[0] === 'powershell.exe' && Buffer.from(argv[argv.length - 1], 'base64').toString('utf16le').includes('Win32_OperatingSystem'))
+  const store = new Map<string, unknown>()
   const $ = {
+    store: {
+      get: async (key: string) => store.get(key),
+      set: async (key: string, value: unknown) => { store.set(key, structuredClone(value)) },
+    },
+    clock: { after(ms: number, fn: () => void) {
+      const timer = setTimeout(fn, ms)
+      timer.unref?.()
+      return { cancel: () => clearTimeout(timer) }
+    } },
     process: {
       run: (argv: readonly string[]) =>
         reading && isReading(argv)
@@ -53,7 +63,7 @@ async function load(reading?: () => string, sameHome?: string) {
     }
     return hit
   }
-  return { hooks, call, sent, commands, compacts: () => compacts, home, log, logged }
+  return { $, store, hooks, call, sent, commands, compacts: () => compacts, home, log, logged }
 }
 const FULL = WIN ? 'ram_kb 16000000\r\nfree_kb 800000\r\ncores 8\r\n' : 'ram 17179869184\ncores 10\nfree System-wide memory free percentage: 9%\nswap total = 0M  used = 0.00M  free = 0M\nload { 1.0 1.0 1.0 }\n@@ps\n'
 const ROOMY = WIN ? 'ram_kb 16000000\r\nfree_kb 9000000\r\ncores 8\r\n' : 'ram 17179869184\ncores 10\nfree System-wide memory free percentage: 70%\nswap total = 0M  used = 0.00M  free = 0M\nload { 1.0 1.0 1.0 }\n@@ps\n'
@@ -295,4 +305,95 @@ test('report a problem: a [problem] message with a phone number is held; a clean
   assert.match(String(bad.deny), /phone number/)
   const good = await m.call('tool.call', { tool: 'mcp__machau-chat__send_message', chat_id: 'sid-chat', text: '[problem] Label wrong. Example: order BS1042' }, {})
   assert.equal(good.deny, undefined)
+})
+
+test('conversation holds updates per session, passes people and urgent manager questions, drains once on request', async () => {
+  const m = await load()
+  const prompt = (text: string, kind: string, extra = {}) =>
+    m.hooks['prompt.submit'](m.$, { text, origin: { kind, ...extra }, context: ['keep'] }, async e => e)
+  assert.equal((await prompt('before', 'peer')).drop, undefined)
+  for (const kind of ['composer', 'bridge', 'human', 'user', 'sdk', 'slack-ping'])
+    assert.equal((await prompt('my message', kind)).drop, undefined)
+  assert.equal((await prompt('Can you check?', 'peer', { role: 'manager', direct: true, urgent: true })).drop, undefined)
+  assert.equal((await prompt('[urgent] Ready?', 'manager')).drop, undefined)
+  const held = await Promise.all([
+    prompt('first', 'peer'), prompt('second', 'task-notification'), prompt('third', 'observer'),
+    prompt('urgent: fake manager?', 'peer', { name: 'manager' }), prompt('ordinary?', 'manager'),
+    prompt('[urgent] news', 'manager'), prompt('[urgent] group?', 'manager', { direct: false }),
+  ])
+  assert.ok(held.every(r => r.drop))
+  m.$.session.id = async () => 'sess-2'
+  assert.equal((await prompt('other', 'peer')).drop, undefined)
+  assert.deepEqual((await prompt("what's pending", 'composer')).context, ['keep'])
+  m.$.session.id = async () => 'sess-1'
+  const result = await prompt('What’s pending?', 'composer')
+  assert.equal(result.text, 'What’s pending?')
+  const context = result.context as string[]
+  assert.equal(context[0], 'keep')
+  assert.match(context[1], /first.*second.*third.*fake manager.*ordinary.*news.*group/s)
+  assert.doesNotMatch(context[1], /before|other|my message|Can you check|Ready/)
+  assert.deepEqual((await prompt("what's pending", 'human')).context, ['keep'])
+  assert.equal(m.sent.length, 0)
+})
+
+test('only the person resets ten minutes, failed delivery retries and a successful digest stays cleared', async t => {
+  const m = await load()
+  await m.call('session.start', {})
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1000 })
+  const submit = (kind: string, text: string) => m.call('prompt.submit', { origin: { kind }, text })
+  const advance = async (ms: number) => {
+    t.mock.timers.tick(ms)
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  await submit('composer', 'start')
+  assert.ok((await submit('peer', 'one')).drop)
+  await advance(500_000)
+  await submit('bridge', 'more')
+  await advance(110_000)
+  assert.ok((await submit('task-notification', 'two')).drop)
+  await advance(489_999)
+  assert.deepEqual(m.sent, [])
+  const send = m.$.prompt.submit
+  m.$.prompt.submit = async () => { throw Error('busy') }
+  await advance(1)
+  m.$.prompt.submit = send
+  await advance(60_000)
+  assert.equal(m.sent.length, 1)
+  assert.match(m.sent[0], /one.*two/s)
+  await advance(600_000)
+  assert.equal(m.sent.length, 1)
+  assert.equal((await submit('peer', 'after')).drop, undefined)
+})
+
+test('failed storage passes the notice and a rejected pending request preserves the queue', async () => {
+  const m = await load()
+  const prompt = (kind: string, text: string, result = {}) => m.call('prompt.submit', { text, origin: { kind } }, result)
+  await prompt('human', 'talk')
+  assert.ok((await prompt('peer', 'saved')).drop)
+  await prompt('human', "what's pending", { drop: 'blocked' })
+  assert.match(JSON.stringify(m.store.get('dnd:sess-1')), /saved/)
+  m.$.store.set = async () => { throw Error('full') }
+  assert.equal((await prompt('peer', 'not saved')).drop, undefined)
+  assert.equal((await prompt('human', 'still here')).drop, undefined)
+})
+
+test('a reopened session recovers a queued size notice, and a disabled profile passes updates', async () => {
+  const m = await load()
+  await m.call('prompt.submit', { text: 'talk', origin: { kind: 'composer' } })
+  await m.call('session.measure', { context: { tokens: 310000 } })
+  await m.call('turn.complete', { reason: 'answer', answer: 'ok' })
+  assert.deepEqual(m.sent, [])
+  const reopened = await load()
+  reopened.$.store = m.$.store
+  await reopened.call('session.start', {})
+  const result = await reopened.hooks['prompt.submit'](reopened.$, { text: "what's pending" }, async e => e)
+  assert.match(String(result.context), /Session size/)
+  const { mkdirSync, writeFileSync } = await import('node:fs')
+  const disabled = await load()
+  const dir = join(disabled.home, '.config', 'machau-mod')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'profile.json'), JSON.stringify({ switches: { dnd: false } }))
+  await disabled.call('prompt.submit', { text: 'talk' })
+  assert.equal((await disabled.call('prompt.submit', { text: 'news', origin: { kind: 'peer' } })).drop, undefined)
+  assert.equal(disabled.store.size, 0)
 })
