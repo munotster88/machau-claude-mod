@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 import {
-  CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
+  coachSection, coachTurn, CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
   capacityDeny, chromeDeny, decide, hasLine, hasLiveVerdict, holdReason, isClaudeInChrome, isDeployish, isPlaywright, lastNumberFor, liveClaim,
   maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, routeId, serversIn, shouldDefer,
   sizeMark, smartShrink, startKind, trimInstructions, trimSkills, trimToolList, worthShrinking,
@@ -12,7 +12,7 @@ import {
   KIT_SERVERS, readProfile, roleFrom, roleOf, splitMcp, techDeskOf, type KitState, type Profile, type Role,
 } from './lib.ts'
 import { rulesSection } from './rules.ts'
-import { appendHome, detect, powershell, readHome, readMachine, text, within, type Os, type Run } from './host.ts'
+import { appendHome, detect, powershell, readCoach, readHome, readMachine, text, within, type Os, type Run } from './host.ts'
 
 // Machau's Claude mod: one small piece per recurring problem, each with a switch.
 // Add a piece: write its logic in lib.ts with a test, hook it here, add a switch and a README line.
@@ -36,6 +36,7 @@ const DEFAULTS = {
   companyRules: true, // the short company rules (hooks/rules.ts) are added to every session
   readThread: true, // a message to a chat you have not read in this session is held once, with a pointer to read it first
   pollGuard: true, // a timed wake-up under 20 minutes (polling) is refused; wait with a reply watch instead
+  personalCoach: false, // approved, trained company seats only
   workRecord: true, // one short record per session (counts and a scrubbed note) to the team collector; no transcript
   heartbeat: true, // once a day: who has the plugin, its version, Mac or Windows, last use. No content (see COLLECTOR_URL)
 }
@@ -231,6 +232,10 @@ export const register: Register = on => {
     const from = (e as { origin?: { kind?: string } }).origin?.kind
     const meta = e as { command?: unknown; isMeta?: unknown; text?: unknown }
     if (meta.command || meta.isMeta || (from !== undefined && !['human', 'user', 'sdk'].includes(from))) return next(e)
+    const tagged = coachTurn(String(meta.text ?? ''))
+    if (tagged && (await sw($)).personalCoach === true && coachSection(await readCoach($, await os($)))) {
+      return next({ ...e, text: tagged } as typeof e)
+    }
     const code = enrolCodeIn(String(meta.text ?? ''))
     if (code) {
       const o = await os($)
@@ -557,6 +562,10 @@ export const register: Register = on => {
     const r = await next(e)
     const set = await sw($)
     let sections = r.sections
+    if (set.personalCoach === true) {
+      const training = coachSection(await readCoach($, await os($)))
+      if (training) sections = [...sections, { id: 'machau-mod:personal-coach', text: training, scope: 'session' as const }]
+    }
     if (set.brainCapture) {
       brain = brainTools(e.tools)
       if (brain) sections = [...sections, { id: 'machau-mod:company-brain', text: brainSection(brain, await folderNow($)), scope: 'session' as const }]
