@@ -87,6 +87,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | clockguard | v2 |  | CTO 19 Dec 2026 (Sid 01:26): rewrites invented clock labels in log lines and adds one line of context when work is parked to a later time with no real wait; never blocks; port with the team's own CURRENT and wake tools | 2026-12-19 |
 | frontmatterautofill | sid-only |  | Role note metadata depends on Sid's folder layout and chief ownership map. | 2026-12-19 |
 | sidreviewguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice 01:00): after LIVE, "done" needs a Codex-as-Sid review PASS (~/os/bin/sid-review); needs Sid's Codex sign-in and his own rules and decisions, which staff have neither of. Revisit with a shared tester account | 2026-12-19 |
+| handoffdoc | v2 |  | Tooling chief 19 Dec 2026: handoff document before compaction (Sid, voice 14:46). Staff sessions rarely reach the 500k-token point; prove it on Sid's sessions for a week first (masking of secrets and verbatim keeping of the person's own words), then ship to staff with smartShrink, writing only into the staff member's own folder | 2026-12-19 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
@@ -99,4 +100,3 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
 | personal coach | in-team | personalCoach (1.9.0, off) | Approved seat training, shared read-only research and explicit work-question tags in the Team Coach session feed | 2026-12-19 |
-| handoffdoc | v2 |  | Tooling chief 19 Dec 2026: handoff document before compaction (Sid, voice 14:46). Staff sessions rarely reach the 500k-token point; prove it on Sid's sessions for a week first (masking of secrets and verbatim keeping of the person's own words), then ship to staff with smartShrink, writing only into the staff member's own folder | 2026-12-19 |
