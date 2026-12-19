@@ -108,3 +108,52 @@ export function readMachine($: Run, os: Os, ms: number): Promise<string> {
   if (os === 'windows') return within($.process.run(powershell(WIN_READ)).then(text), ms, '')
   return Promise.resolve('')
 }
+
+// Run the installed Team Coach's own account and workspace checks. Only the two
+// notes and library location come back. No credentials or account file in JS.
+const coachRead = String.raw`
+import json, os, re, socket, sys
+from pathlib import Path
+home = Path.home()
+app = Path(os.environ['LOCALAPPDATA'])/'mbp-coach' if os.name == 'nt' else home/'Library/Application Support/mbp-coach'
+sys.path.insert(0, str(app))
+import coach_sessions as cs
+def read():
+    cfg = home/'.config/mbp-coach'
+    root = cfg/'training'
+    if root.resolve() != home.resolve()/'.config/mbp-coach/training':
+        return
+    installed = json.loads((cfg/'collector.json').read_text(encoding='utf-8-sig'))
+    slug = installed.get('person')
+    email = cs.claude_account()
+    machine = re.sub('[^a-z0-9-]', '-', socket.gethostname().split('.')[0].lower())
+    if not (installed.get('separate_company_profile') is True and re.fullmatch('[a-z0-9][a-z0-9-]{0,42}', slug)
+            and re.fullmatch(r'[a-z0-9._+-]+@machau\.in', email) and installed['company_emails'] == [email]
+            and cs.mbp_workspace(os.getcwd()) and 'private' not in [p.lower() for p in Path.cwd().relative_to(home).parts]):
+        return
+    def note(name):
+        p = root/name
+        if p.resolve() != root.resolve()/name or p.stat().st_nlink != 1 or p.stat().st_mode & 0o222:
+            raise ValueError()
+        return p.read_text(encoding='utf-8')
+    if json.loads(note('seat.json')) != dict(person=slug, email=email, machine=machine):
+        return
+    if (root/'library').resolve() != root.resolve()/'library' or not (root/'library').is_dir():
+        return
+    print(json.dumps([note('personal-coach/SKILL-base.md'), note('personal-coach/people/'+slug+'.md'), str(root/'library')]))
+try:
+    read()
+except Exception:
+    pass
+`
+
+export async function readCoach($: Run, os: Os): Promise<string> {
+  if (os !== 'mac' && os !== 'windows') return ''
+  const command = os === 'mac' ? ['/usr/bin/python3', '-I', '-B', '-c', coachRead] :
+    powershell(`$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+$code = @'
+${coachRead}
+'@
+& $py -I -B -c $code`)
+  return within($.process.run(command).then(text), 5000, '')
+}

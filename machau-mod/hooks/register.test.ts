@@ -296,3 +296,31 @@ test('report a problem: a [problem] message with a phone number is held; a clean
   const good = await m.call('tool.call', { tool: 'mcp__machau-chat__send_message', chat_id: 'sid-chat', text: '[problem] Label wrong. Example: order BS1042' }, {})
   assert.equal(good.deny, undefined)
 })
+
+test('Personal Coach uses the installed seat for compose and only tags explicit human questions', async () => {
+  if (!WIN && !MAC) return
+  const m = await load()
+  const config = join(m.home, '.config', 'machau-mod')
+  mkdirSync(config, { recursive: true })
+  writeFileSync(join(config, 'profile.json'), JSON.stringify({ switches: { personalCoach: true } }))
+  let approved = true
+  const runtime = {
+    process: { run: async (argv: string[]) => {
+      const cmd = WIN ? Buffer.from(argv.at(-1)!, 'base64').toString('utf16le') : argv.join(' ')
+      if (cmd.includes('profile.json')) return readFileSync(join(config, 'profile.json'), 'utf8')
+      if (cmd.includes('coach_sessions') && approved) return JSON.stringify(['shared note', 'own focus', 'library'])
+      return ''
+    } },
+    session: { id: async () => 'test' },
+  }
+  const compose = async () => (await m.hooks['prompt.compose'](runtime, { tools: [] }, async () => ({ sections: [] }))).sections
+  const submit = (text: string, kind = 'human') => m.hooks['prompt.submit'](runtime, { text, origin: { kind } }, async e => e)
+  assert.match(JSON.stringify(await compose()), /shared note.*own focus/)
+  const q = 'Personal Coach: How can I check this listing?'
+  assert.equal((await submit(q)).text, '[mbp-coach:v1] ' + q)
+  assert.equal((await submit(q, 'plugin')).text, q)
+  assert.equal((await submit('Hello')).text, 'Hello')
+  approved = false
+  assert.equal((await submit(q)).text, q)
+  assert.doesNotMatch(JSON.stringify(await compose()), /own focus/)
+})

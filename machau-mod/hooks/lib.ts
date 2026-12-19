@@ -276,7 +276,7 @@ export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
 
 // ---------- version ----------
-export const VERSION = '1.8.3' // the same number as .claude-plugin/plugin.json (a test checks it)
+export const VERSION = '1.9.0' // the same number as .claude-plugin/plugin.json (a test checks it)
 
 // ---------- which computer ----------
 // chrome.sh (a background tab in the person's own signed-in Chrome) exists on a Mac only, so the wording that points
@@ -1019,4 +1019,27 @@ export const checkAsk = (c: CheckState) => {
     `(6) Plugin pieces: ${c.switchesOff.length ? 'these plugin pieces were switched off by the person in their profile: ' + c.switchesOff.join(', ') + '. ' : 'no plugin piece is switched off. '}` +
     `Then end with exactly this last line and nothing after it, so the person can send it to whoever helps them: ${line} (if you found other problems above, replace it with [machau-check] MISSING: followed by the short list). Never print a token or key.`
   )
+}
+
+// The prefix is part of the ordinary Claude user record. Nightly keeps the
+// beginning of each question, even when it truncates the rest.
+export const COACH_TAG = '[mbp-coach:v1]'
+export function coachTurn(prompt: string): string | undefined {
+  if (!/^\s*(?:ask (?:my |the )?)?personal coach\s*[:,]\s*\S/i.test(prompt)) return
+  return COACH_TAG + ' ' + prompt
+}
+
+export function coachSection(raw: string): string | undefined {
+  try {
+    const parts = JSON.parse(raw)
+    if (!Array.isArray(parts) || parts.length !== 3 || !parts.every(s => typeof s === 'string' && s.trim())) return
+    const [base, person, library] = parts
+    return maskSecrets(`[mbp-coach:ready] Only answer as Personal Coach for an explicit ${COACH_TAG} company work question.
+For other turns, keep this training private. Never apply it to personal or BIL work.
+${base}
+Own profile:
+${person}
+Use this local read-only library in place of the author's library path: ${library}
+Only these notes and library are synced. Never seek other profiles or assume access to the author's folders.`).text
+  } catch { return }
 }

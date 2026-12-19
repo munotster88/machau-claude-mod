@@ -635,3 +635,18 @@ test('machau check: heard only as the whole message; the last line says OK or wh
   const ask = chkAsk(base)
   assert.ok(ask.includes('Never print a token or key') && ask.includes('not enrolled') && ask.includes('claude mcp list'))
 })
+
+import { coachTurn, coachSection } from './lib.ts'
+
+test('Personal Coach marks one explicitly addressed work question, never the whole session', () => {
+  const marked = coachTurn('Personal Coach: How do I check my work?')!
+  assert.equal(marked, '[mbp-coach:v1] Personal Coach: How do I check my work?')
+  for (const s of [marked, 'Personal Coach:', 'Write about my personal coach', 'Thanks', 'How about this?'])
+    assert.equal(coachTurn(s), undefined)
+  assert.equal(coachSection('[]'), undefined)
+  assert.equal(coachSection('["base","","library"]'), undefined)
+  const sample = 'ghp_' + 'a'.repeat(36)
+  const section = coachSection(JSON.stringify(['base', 'training ' + sample, 'library']))!
+  assert.match(section, /mbp-coach:ready/)
+  assert.ok(!section.includes(sample))
+})
