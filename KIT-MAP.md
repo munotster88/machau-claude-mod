@@ -89,6 +89,8 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | sidreviewguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice 01:00): after LIVE, "done" needs a Codex-as-Sid review PASS (~/os/bin/sid-review); needs Sid's Codex sign-in and his own rules and decisions, which staff have neither of. Revisit with a shared tester account | 2026-12-19 |
 | handoffdoc | v2 |  | Tooling chief 19 Dec 2026: handoff document before compaction (Sid, voice 14:46). Staff sessions rarely reach the 500k-token point; prove it on Sid's sessions for a week first (masking of secrets and verbatim keeping of the person's own words), then ship to staff with smartShrink, writing only into the staff member's own folder | 2026-12-19 |
 | handoffPage | v2 |  | Improver 25 Dec 2026: a chat goes on from a one-page handoff instead of being compacted (Sid, 24 Dec 20:14). Off for every chat until its first real test on 25 Dec 18:00; prove it on Sid's own chats first, then decide together with handoffdoc. | 2026-12-25 |
+| cardInReply | sid-only |  | Improver 25 Dec 2026: the line "Open it here" beneath a reply names Sid's own cards (bin/waiting.py, his list in Machau Chat), which the team does not have. | 2026-12-25 |
+| refusalReason | v2 |  | Improver 25 Dec 2026: a call refused by a settings rule says which rule and that nothing ran. Useful to everybody and without Sid's data; let it run a week on Sid's chats first (review 1 Jan 2027). | 2026-12-25 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
