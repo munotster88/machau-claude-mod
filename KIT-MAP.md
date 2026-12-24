@@ -91,6 +91,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | handoffPage | v2 |  | Improver 25 Dec 2026: a chat goes on from a one-page handoff instead of being compacted (Sid, 24 Dec 20:14). Off for every chat until its first real test on 25 Dec 18:00; prove it on Sid's own chats first, then decide together with handoffdoc. | 2026-12-25 |
 | cardInReply | sid-only |  | Improver 25 Dec 2026: the line "Open it here" beneath a reply names Sid's own cards (bin/waiting.py, his list in Machau Chat), which the team does not have. | 2026-12-25 |
 | refusalReason | v2 |  | Improver 25 Dec 2026: a call refused by a settings rule says which rule and that nothing ran. Useful to everybody and without Sid's data; let it run a week on Sid's chats first (review 1 Jan 2027). | 2026-12-25 |
+| sessionLock | sid-only |  | Improver 25 Dec 2026: closes named tools for one named session on Sid's Mac (the Meta Ads desk in Paradev), where its folder's settings do not reach it. The team has no such desks. | 2026-12-25 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
