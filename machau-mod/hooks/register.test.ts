@@ -10,6 +10,8 @@ import { test } from 'node:test'
 
 const WIN = process.platform === 'win32'
 const MAC = process.platform === 'darwin'
+/** How often a test looks for what the mod writes without waiting, every 100 ms: a line is one PowerShell start on Windows, seconds each on a busy one. */
+const LOOKS = WIN ? 900 : 200
 type Handler = (dollar: unknown, e: Record<string, unknown>, next: (e: Record<string, unknown>) => Promise<Record<string, unknown>>) => Promise<Record<string, unknown>>
 
 /** A fresh copy of the mod with its own scratch home folder. `reading` replaces the computer's real memory reading;
@@ -46,7 +48,7 @@ async function load(reading?: () => string, sameHome?: string) {
   type Line = { piece: string; detail: Record<string, unknown> }
   const logged = async (piece: string, enough: (lines: Line[]) => boolean = lines => lines.length > 0) => {
     let hit: Line[] = []
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < LOOKS; i++) {
       hit = log().filter(l => l.piece === piece)
       if (enough(hit)) return hit
       await new Promise(r => setTimeout(r, 100))
@@ -129,7 +131,7 @@ test('a big session is asked once to save its state, and "shrink this session" s
   await m.logged('sessionSize')
   await m.call('turn.complete', { reason: 'answer', answer: 'Done again.' }, {})
   assert.equal(m.sent.length, 1) // told once per mark
-  for (let i = 0; i < 100 && !existsSync(join(m.home, '.local', 'state', 'machau-mod', 'size-marks')); i++) await new Promise(r => setTimeout(r, 100))
+  for (let i = 0; i < LOOKS && !existsSync(join(m.home, '.local', 'state', 'machau-mod', 'size-marks')); i++) await new Promise(r => setTimeout(r, 100))
   assert.match(readFileSync(join(m.home, '.local', 'state', 'machau-mod', 'size-marks'), 'utf8'), /^sess-1 300000\r?\n$/)
   await m.call('prompt.submit', { text: 'shrink this session', origin: { kind: 'human' } }, {})
   await m.call('turn.complete', { reason: 'answer', answer: 'Shrinking.' }, {})
@@ -154,7 +156,7 @@ test('a compaction keeps the conversation and drops old tool output', async () =
   assert.ok(JSON.stringify(out.messages).length < JSON.stringify(messages).length * 0.75)
   assert.deepEqual(await m.call('session.compact', { trigger: 'precompute', messages }, {}), { skip: 'machau-mod shrinks the session itself when the time comes' })
   assert.deepEqual(await m.call('session.compact', { trigger: 'manual', messages, agentId: 'a1' }, { passedOn: true }), { passedOn: true }) // a helper's is left alone
-  for (let i = 0; i < 100 && !existsSync(join(m.home, '.local', 'state', 'machau-mod', 'shrunk')); i++) await new Promise(r => setTimeout(r, 100))
+  for (let i = 0; i < LOOKS && !existsSync(join(m.home, '.local', 'state', 'machau-mod', 'shrunk')); i++) await new Promise(r => setTimeout(r, 100))
   assert.equal(readFileSync(join(m.home, '.local', 'state', 'machau-mod', 'shrunk'), 'utf8').trim(), 'sess-1')
 })
 
@@ -259,10 +261,10 @@ test('Machau Chat listed by its bare id: it is not reported missing, its answer 
   // The stamps are written without waiting, one after another: wait until both are in the file.
   const kitFile = join(m.home, '.local', 'state', 'machau-mod', 'kit')
   const toldInFile = () => (existsSync(kitFile) ? readFileSync(kitFile, 'utf8').split(String.fromCharCode(10)).map(l => l.trim()).filter(l => l.startsWith('told ')).map(l => l.split(' ')[2]) : [])
-  for (let i = 0; i < 300 && toldInFile().length < 2; i++) await new Promise(r => setTimeout(r, 100))
+  for (let i = 0; i < LOOKS && toldInFile().length < 2; i++) await new Promise(r => setTimeout(r, 100))
   assert.deepEqual(toldInFile(), ['aws-mcp', 'plugin_cloudflare_cloudflare'], 'both stamps are saved, in the order the messages went')
   const roleFile = join(m.home, '.config', 'machau-mod', 'role')
-  for (let i = 0; i < 300 && !existsSync(roleFile); i++) await new Promise(r => setTimeout(r, 100))
+  for (let i = 0; i < LOOKS && !existsSync(roleFile); i++) await new Promise(r => setTimeout(r, 100))
   // The next session on this computer, the same day: the two were reported, so only the Company Brain is left to check.
   const later = await load(undefined, m.home)
   const r2 = await later.call('prompt.compose', { tools }, { sections: [] })

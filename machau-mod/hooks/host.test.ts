@@ -2,7 +2,7 @@
 // These run the mod's real commands on the computer the test runs on (a Mac or a Windows machine), through a stand-in
 // for the engine's `$.process.run`, with the home folder pointed at a scratch folder.
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -59,6 +59,28 @@ test('writes and reads its small files under the home folder', async () => {
   writeFileSync(join(home, '.config', 'machau-mod', 'profile.json'), '{ "switches": { "autoShrink": false } }')
   assert.deepEqual(JSON.parse(await readHome($, os, '.config/machau-mod/profile.json')), { switches: { autoShrink: false } })
   assert.equal(await readHome($, os, '../outside'), '') // only the mod's own paths
+})
+
+test('lines written at the same moment all arrive, each one whole', async () => {
+  // Two pieces often log together (a session's first line and a guard's), and several sessions share one file.
+  const os = WIN ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux'
+  const rel = '.local/state/machau-mod/together.jsonl'
+  const lines = Array.from({ length: 8 }, (_, i) => JSON.stringify({ i, text: 'नमस्ते '.repeat(20) }))
+  await Promise.all(lines.map(l => appendHome($, os, rel, l, 60_000)))
+  const got = readFileSync(join(home, rel), 'utf8').split('\n').filter(Boolean)
+  assert.deepEqual(got.sort(), [...lines].sort())
+})
+
+test('a line due while another process holds the file waits its turn', { skip: !WIN }, async () => {
+  const rel = '.local/state/machau-mod/held.jsonl'
+  await appendHome($, 'windows', rel, 'first', 60_000)
+  const script = `$f = [IO.File]::Open((Join-Path $env:USERPROFILE '${rel.replace(/\//g, '\\')}'), 'Open', 'ReadWrite', 'None'); Write-Output 'held'; Start-Sleep -Seconds 3; $f.Close()`
+  const [cmd, ...args] = powershell(script)
+  const holder = spawn(cmd, args, { env })
+  await new Promise<void>(res => holder.stdout.on('data', d => String(d).includes('held') && res()))
+  await appendHome($, 'windows', rel, 'second', 60_000)
+  if (holder.exitCode === null) await new Promise(res => holder.on('exit', res))
+  assert.deepEqual(readFileSync(join(home, rel), 'utf8').split('\n').filter(Boolean), ['first', 'second'])
 })
 
 test('reads this computer and reaches a verdict', async () => {

@@ -85,7 +85,10 @@ export function appendHome($: Run, os: Os, rel: string, line: string, ms = 10_00
       ? powershell(
           `$p = ${winPath(rel)}; New-Item -ItemType Directory -Force -Path (Split-Path -Parent $p) | Out-Null; ` +
             `$d = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${base64(utf8(line))}')); ` +
-            '[IO.File]::AppendAllText($p, $d + "`n")',
+            // Windows lets one process write a file at a time. Lines of the same moment (two pieces, or two sessions) take turns:
+            // the later one tries again for some seconds. It used to get an error, and its line was lost without a word (25 Dec 2026).
+            'for ($i = 0; ; $i++) { try { [IO.File]::AppendAllText($p, $d + "`n"); break } ' +
+            'catch [IO.IOException] { if ($i -ge 80) { throw }; Start-Sleep -Milliseconds (20 + (Get-Random -Maximum 80)) } }',
         )
       : ['/bin/sh', '-c', 'mkdir -p "$(dirname "$HOME/$1")" && printf "%s\\n" "$2" >> "$HOME/$1"', 'machau-mod', rel, line]
   return within($.process.run(argv).then(() => undefined), ms, undefined)
