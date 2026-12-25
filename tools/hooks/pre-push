@@ -1,13 +1,13 @@
 #!/bin/sh
 # Before anything goes to this public repository: no private mail address, no name from the company's people list (tools/public_check.py).
 # Switched on once per copy: git config core.hooksPath tools/hooks
-top=$(git rev-parse --show-toplevel) || exit 1
+check=$(cd "$(dirname "$0")/.." && pwd)/public_check.py                          # the one beside this file: an older branch may not have it
 py=$(command -v python3 || command -v python) || { echo "public_check needs Python: not pushed"; exit 1; }
 bad=0
 while read -r _ new _ old; do
   case "$new" in *[!0]*) ;; *) continue ;; esac                                  # a branch is deleted: nothing goes out
   case "$old" in *[!0]*) git cat-file -e "$old" 2>/dev/null && range="$old..$new" || range="origin/main..$new" ;; *) range="origin/main..$new" ;; esac
-  "$py" "$top/tools/public_check.py" --range "$range" || bad=1
+  "$py" "$check" --range "$range" || bad=1
 done
 [ "$bad" = 0 ] || echo "Not pushed. Clean the places above first; a commit's text or author is changed with: git commit --amend --reset-author"
 exit "$bad"
