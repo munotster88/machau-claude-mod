@@ -1,7 +1,25 @@
 name: test
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
 jobs:
+  public:
+    # This repository is public: no mail address and no colleague's name goes out with it. Red here = do not merge (a squash copies the
+    # commits' addresses into its own text). The names are in the secret MACHAU_PEOPLE; without it the check says that names were not checked.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: python3 tools/test_public_check.py
+      - env:
+          MACHAU_PEOPLE: ${{ secrets.MACHAU_PEOPLE }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ] && git cat-file -e "$BEFORE" 2>/dev/null; then range="$BEFORE..HEAD"; else range="origin/main..HEAD"; fi
+          python3 tools/public_check.py --range "$range"
   test:
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:

@@ -73,7 +73,7 @@ Nothing is sent until HQ gives you a one-time code (valid one hour) and you type
 - **Cost:** about 170 tokens in and 90 out per record, so under 800 fresh tokens in a long session.
 - **Removed twice:** phone numbers, emails, keys, passwords, PAN, GSTIN, Aadhaar and card numbers are stripped on your computer and again on the collector.
 - **See what was sent in your name:** type `machau records` in Claude. The same lines are in `.local/state/machau-mod/records.jsonl` in your home folder.
-- Records are kept 90 days; only Sid and Divya can read them. To stop: delete `.config/machau-mod/collector.json`, or set `"switches": {"heartbeat": false, "workRecord": false}` in your profile.
+- Records are kept 90 days; only the two founders can read them. To stop: delete `.config/machau-mod/collector.json`, or set `"switches": {"heartbeat": false, "workRecord": false}` in your profile.
 
 ## Personal Coach pilot (1.9.0)
 
@@ -82,7 +82,7 @@ Ask **Personal Coach: How do I check a listing before it goes live?** Repeat the
 The marketplace ships code only. The separate Team Coach installer supplies the approved identity in `.config/mbp-coach/collector.json` on Mac and Windows. The old work-record member, login name and role never select a profile. A matching dedicated company sign-in, machine, training and collector-approved MBP workspace are required. A missing profile leaves coaching inactive.
 
 1. After written notice and the normal collector install, the Team Coach prepares `~/MBP/roles/coach/personal-coach/SKILL-base.md`, `personal-coach/people/<slug>.md` and shared Markdown under `library/` in that coach folder. Keep private material out of the library.
-2. For Juhi’s approved company Mac run `python3 tools/personal_coach.py juhi-bothra --mac` on the provisioning Mac. This reuses the collector's private device approval and SSH destination, verifies the seat before sending and replaces only its read-only training snapshot. Repeat after edits, one approved slug at a time. Never commit a bundle.
+2. For an approved company Mac run `python3 tools/personal_coach.py SLUG --mac` on the provisioning Mac. This reuses the collector's private device approval and SSH destination, verifies the seat before sending and replaces only its read-only training snapshot. Repeat after edits, one approved slug at a time. Never commit a bundle.
 3. On Windows use the existing dedicated-profile installer first. Run `python3 tools/personal_coach.py SLUG --windows ~/MBP/private/coach/SLUG.json` on the provisioning Mac, hand the bundle only to the approved machine through the private installer handoff and run `py personal_coach.py --install SLUG.json` there with the script from tools. Use a fresh output filename for each handoff.
 4. Merge `{"switches":{"personalCoach":true}}` into that seat’s mod profile and start a fresh session. Set false and restart to stop. Verify with a synthetic work question before adding seats.
 
@@ -95,7 +95,7 @@ Create `.config/machau-mod/profile.json` in your home folder, for example `{ "sw
 Each time a piece acts it adds one line to `.local/state/machau-mod/events.jsonl` in your home folder (never a secret, and none of your conversation). The first line of every session says which version loaded and on which computer.
 
 ## Never put keys in this repo
-It is public. Keys stay in each person's own Keychain.
+It is public. Keys stay in each person's own Keychain. No mail address and no colleague's name goes in, neither in a file nor in a commit's text or author: `tools/public_check.py` looks, in the tests and before a push. Switch the second on once per copy: `git config core.hooksPath tools/hooks`. The list of names is private and stays outside.
 
 ## Changing the mod
 Logic in `machau-mod/hooks/lib.ts` with a test (`node --test machau-mod/hooks/*.test.ts`), hook in `register.ts`, a row above, and a higher `version` in `machau-mod/.claude-plugin/plugin.json` and in `lib.ts`. Anything that touches the computer goes through `hooks/host.ts`, with a Mac and a Windows form. Run `claude plugin validate ./machau-mod` before pushing; every push is also tested on a real Mac and a real Windows machine (the Actions tab).

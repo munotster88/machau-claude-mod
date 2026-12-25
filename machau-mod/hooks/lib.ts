@@ -110,7 +110,7 @@ export function splitMcp(name: string): [string, string] | undefined {
   if (!name.startsWith('mcp__')) return undefined
   const rest = name.slice(5)
   const i = rest.indexOf('__')
-  // A connector this plugin carries shows up as plugin_machau-mod_<name>; it is the same connector as one added by hand. Some apps name the Machau Chat connector machau-chats (Paramjeet's, 28 Nov): the same connector.
+  // A connector this plugin carries shows up as plugin_machau-mod_<name>; it is the same connector as one added by hand. Some apps name the Machau Chat connector machau-chats (28 Nov): the same connector.
   return i > 0 ? [rest.slice(0, i).replace(/^plugin_machau-mod_/, '').replace(/^machau-chats$/, 'machau-chat').replace(/^machau[-_]one$/i, 'bamboostan-app'), rest.slice(i + 2)] : undefined
 }
 
@@ -641,7 +641,7 @@ export function folderLine(m: FolderMark): string {
   if (m.company === 'mbp') return `This session runs in an MBP folder: pass company "mbp" and confidential ${m.confidential ? 'true (a private folder)' : 'false, unless the note is about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data, then true'}.`
   return 'Pass company only if you know it from the folder (mbp, bil or personal); if you cannot tell, leave it out. Pass confidential true for notes about the books, investors or funding, payroll or anyone\'s pay, legal matters, loans or debt, LBW money, keys, or Amazon buyer data.'
 }
-// Paramjeet's short form (Company Brain PR 59 and PR 63, 28 to 30 Nov): a few pointers, under 1,500 characters.
+// The short form (Company Brain PR 59 and PR 63, 28 to 30 Nov): a few pointers, under 1,500 characters.
 const NOTE_RULES =
   "a few pointers in plain words: what was done (the outcome); why (the reason, or what triggered it); what is left or the next step. Name the order by its number: a note with a customer's phone, email, address, key or password is refused. " +
   "Also pass task (the task in one line), kind (one or two words: refund, return, listing, stock, ticket, order, purchase, accounts, campaign, design, code, report), " +
@@ -943,7 +943,7 @@ export const isChatSend = (tool: string) => {
 export const READ_FIRST =
   'machau-mod: read this chat before you write in it. Call get_messages for this chat (the last 3 days at least), check what was already asked or answered, then send. This is said once per chat in a session.'
 /** A timed wake-up is polling when it is under 5 minutes, or under 20 minutes and about a chat, message, reply, inbox or task.
- *  Waiting on a build or a deploy is not polling a person (Paramjeet, 28 Nov). */
+ *  Waiting on a build or a deploy is not polling a person (28 Nov). */
 export const MIN_WAKEUP_SECONDS = 20 * 60
 export const MIN_ANY_WAKEUP_SECONDS = 5 * 60
 export const POLL_REFUSED =
