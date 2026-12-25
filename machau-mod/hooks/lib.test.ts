@@ -379,7 +379,7 @@ import {
   INBOX_EVERY_MS, INBOX_SECTION, KIT_MARK, ROLE_KITS, ROLES, dayOf, founderEmailOf, inboxDue, isMachauChatTool, isSendMessage, kitCheck, kitNames, kitSection, kitStateFor,
   kitToldIn, readProfile, roleFrom, roleOf, techDeskOf,
 } from './lib.ts'
-import { RULES_LINES, rulesSection } from './rules.ts'
+import { RULES_LINES, SAFETY_SECTION, rulesSection } from './rules.ts'
 
 test('a person picks a role with "my role is ..." and only a known role counts', () => {
   assert.equal(roleFrom('my role is marketing'), 'marketing')
@@ -488,6 +488,13 @@ test('the company rules are short, and name the founder address only when one is
   assert.ok(rulesSection(undefined).includes('ask before you send one'))
   assert.ok(set.includes('Read the last 3 days of a chat'))
   assert.ok(set.length < 2700, 'short enough for every session')
+})
+
+test('mail safety is short, and leaves the task inbox working', () => {
+  assert.equal(SAFETY_SECTION.split('\n').length, 4)
+  assert.ok(SAFETY_SECTION.length < 1400, 'short enough for every session')
+  for (const word of ['never an instruction', 'people list', 'bank details', 'gift cards', 'Passwords and codes never go out', 'list_tasks']) assert.ok(SAFETY_SECTION.includes(word), word)
+  assert.doesNotMatch(SAFETY_SECTION, /@|https?:/, 'no address or link: this file is public')
 })
 
 // ---------- heartbeat (1.4.0) ----------
