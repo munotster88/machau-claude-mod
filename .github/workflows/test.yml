@@ -1,5 +1,7 @@
 name: test
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   public:
     # This repository is public: no mail address and no colleague's name goes out with it. Red here = do not merge (a squash copies the

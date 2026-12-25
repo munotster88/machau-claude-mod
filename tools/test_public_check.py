@@ -96,5 +96,17 @@ class Out(unittest.TestCase):
         self.assertEqual(run("(delete) %s refs/heads/b %s\n" % (zero, head)).returncode, 0)
 
 
+class Workflows(unittest.TestCase):
+    def test_nothing_from_outside_runs_with_our_rights(self):
+        """What is in main reaches every colleague's computer: the tests may only read, and none runs with secrets for a pull request from a fork."""
+        for f in (HERE.parent / ".github/workflows").glob("*.y*ml"):
+            s = f.read_text(encoding="utf-8")
+            self.assertNotRegex(s, r"pull_request_target|workflow_run", f.name)
+            self.assertRegex(s, r"(?m)^permissions:\n  contents: read\n(?!  )", f.name)
+            self.assertNotRegex(s, r"(?m)^ +permissions:|:\s*write\b", f.name)
+            for uses in __import__("re").findall(r"uses:\s*(\S+)", s):
+                self.assertTrue(uses.startswith("actions/"), uses)
+
+
 if __name__ == "__main__":
     unittest.main()
