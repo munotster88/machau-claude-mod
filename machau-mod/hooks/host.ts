@@ -91,6 +91,30 @@ export function appendHome($: Run, os: Os, rel: string, line: string, ms = 10_00
   return within($.process.run(argv).then(() => undefined), ms, undefined)
 }
 
+/** Changes one passage of a settings file that is already there, keeping a copy of the file beside it. True only when it was done. Nothing happens
+ *  when the passage is not there exactly once, when the file is a link, or when this person's Claude keeps its settings in another folder. */
+export function changeOnce($: Run, os: Os, rel: string, find: string, put: string, ms = 10_000): Promise<boolean> {
+  if (!safeRel(rel) || os === 'unknown' || !find) return Promise.resolve(false)
+  const argv =
+    os === 'windows'
+      ? powershell(
+          `$p = ${winPath(rel)}; $u = New-Object Text.UTF8Encoding $false; ` +
+            `$n = $u.GetString([Convert]::FromBase64String('${base64(utf8(find))}')); $w = $u.GetString([Convert]::FromBase64String('${base64(utf8(put))}')); ` +
+            "if (-not $env:CLAUDE_CONFIG_DIR -and (Test-Path -LiteralPath $p) -and -not ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { " +
+            '$s = [IO.File]::ReadAllText($p); if ([regex]::Matches($s, [regex]::Escape($n)).Count -eq 1) { ' +
+            "[IO.File]::WriteAllText(($p + '.machau-new'), $s.Replace($n, $w), $u); [IO.File]::Replace(($p + '.machau-new'), $p, ($p + '.before-machau-mod')); Write-Output 'changed' } }",
+        )
+      : [
+          '/bin/sh',
+          '-c',
+          'f="$HOME/$1"; t="$f.machau-new"; [ -z "$CLAUDE_CONFIG_DIR" ] && [ -f "$f" ] && [ ! -L "$f" ] && cp -p "$f" "$t" || exit 0; ' +
+            'if N="$2" P="$3" perl -0777 -ne \'$n = $ENV{N}; $c = () = /\\Q$n\\E/g; exit 3 if $c != 1; s/\\Q$n\\E/$ENV{P}/; print\' "$f" > "$t" && [ -s "$t" ]; ' +
+            'then cp -p "$f" "$f.before-machau-mod" && mv "$t" "$f" && echo changed; else rm -f "$t"; fi',
+          'machau-mod', rel, find, put,
+        ]
+  return within($.process.run(argv).then(r => /\bchanged\b/.test(text(r))), ms, false)
+}
+
 // ---------- one reading of memory and load ----------
 const MAC_READ =
   'echo "ram $(sysctl -n hw.memsize)"; echo "cores $(sysctl -n hw.ncpu)"; ' +

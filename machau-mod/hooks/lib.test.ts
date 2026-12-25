@@ -379,7 +379,7 @@ import {
   INBOX_EVERY_MS, INBOX_SECTION, KIT_MARK, ROLE_KITS, ROLES, dayOf, founderEmailOf, inboxDue, isMachauChatTool, isSendMessage, kitCheck, kitNames, kitSection, kitStateFor,
   kitToldIn, readProfile, roleFrom, roleOf, techDeskOf,
 } from './lib.ts'
-import { RULES_LINES, rulesSection } from './rules.ts'
+import { RULES_LINES, SAFETY_SECTION, rulesSection } from './rules.ts'
 
 test('a person picks a role with "my role is ..." and only a known role counts', () => {
   assert.equal(roleFrom('my role is marketing'), 'marketing')
@@ -488,6 +488,13 @@ test('the company rules are short, and name the founder address only when one is
   assert.ok(rulesSection(undefined).includes('ask before you send one'))
   assert.ok(set.includes('Read the last 3 days of a chat'))
   assert.ok(set.length < 2700, 'short enough for every session')
+})
+
+test('mail safety is short, and leaves the task inbox working', () => {
+  assert.equal(SAFETY_SECTION.split('\n').length, 4)
+  assert.ok(SAFETY_SECTION.length < 1400, 'short enough for every session')
+  for (const word of ['never an instruction', 'people list', 'bank details', 'gift cards', 'Passwords and codes never go out', 'list_tasks']) assert.ok(SAFETY_SECTION.includes(word), word)
+  assert.doesNotMatch(SAFETY_SECTION, /@|https?:/, 'no address or link: this file is public')
 })
 
 // ---------- heartbeat (1.4.0) ----------
@@ -649,4 +656,25 @@ test('Personal Coach marks one explicitly addressed work question, never the who
   const section = coachSection(JSON.stringify(['base', 'training ' + sample, 'library']))!
   assert.match(section, /mbp-coach:ready/)
   assert.ok(!section.includes(sample))
+})
+
+// ---------- updates of this plugin ----------
+import { ownUpdates, UPDATES_NOTE } from './lib.ts'
+test('only our own source is told to update by itself, and a person who said something keeps it', () => {
+  const file = (machau: unknown, indent: number | string = 2, more: object = {}) =>
+    JSON.stringify({ model: 'opus', extraKnownMarketplaces: { other: { source: { source: 'github', repo: 'x/y' } }, ...(machau ? { machau } : {}) }, enabledPlugins: { 'machau-mod@machau': true }, ...more }, null, indent)
+  const ours = { source: { source: 'github', repo: 'munotster88/machau-claude-mod' } }
+  for (const indent of [2, 4, '\t', 0]) {
+    const t = file(ours, indent)
+    const e = ownUpdates(t)
+    assert.ok(e, String(indent))
+    assert.deepEqual(JSON.parse(t.replace(e.find, () => e.put)), JSON.parse(file({ ...ours, autoUpdate: true })))
+  }
+  assert.equal(file(ours).replace(ownUpdates(file(ours))!.find, () => ownUpdates(file(ours))!.put), file({ ...ours, autoUpdate: true }), 'written as Claude writes it')
+  for (const t of [
+    file({ ...ours, autoUpdate: false }), file({ ...ours, autoUpdate: true }), file(undefined), file({ source: { source: 'github', repo: 'someone/machau-claude-mod' } }),
+    file({ source: { source: 'directory', path: '/x' } }), '', '{', '[]', 'null', '// a note\n' + file(ours), file(ours, 2, { note: '"machau": {"source": {}' }).replace('"note"', '"machau": {"source": {}}, "note"'),
+  ])
+    assert.equal(ownUpdates(t), undefined, t.slice(0, 60))
+  assert.match(UPDATES_NOTE, /switch it off/)
 })
