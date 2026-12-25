@@ -59,6 +59,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | nightly hq reset | sid-only | | Needs an HQ registry and a session that clears itself every night with the app's session tool; a staff member's Claude has no long-running HQ session | 2026-12-04 |
 | sidAnswered | sid-only | | Replies on Sid's own account by his desks; staff Claudes do not reply on someone else's behalf | 2026-12-08 |
 | rightPerson | sid-only | | Holds a request sent from Sid's own account when its topic belongs to another colleague; staff Claudes do not send in his name | 2026-12-22 |
+| chatCount | sid-only |  | Tells a session how many messages a colleague already got today from Sid's own account through Claude; staff Claudes do not send in his name. | 2026-12-25 |
 | figureGuard | v2 | | A figure that disagrees with one already given goes back to be reconciled; staff need a ledger per person and their own sources first | 2026-12-08 |
 | chromeguard | v2 | | Staff use chrome.sh too, so the same hijack can hit them; needs Chrome for Testing installed and CHROME_PATH set on staff Macs first | 2026-12-09 |
 | improvement loop | sid-only | | Plan cards for the founder's own yes on his Live List, built by his HQ session from his radar; staff do not approve company plans | 2026-12-08 |
