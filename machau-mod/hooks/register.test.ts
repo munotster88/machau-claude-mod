@@ -16,7 +16,8 @@ type Handler = (dollar: unknown, e: Record<string, unknown>, next: (e: Record<st
  *  `sameHome` is the home folder of an earlier copy: the next session on the same computer. */
 async function load(reading?: () => string, sameHome?: string) {
   const home = sameHome ?? mkdtempSync(join(tmpdir(), 'machau-mod-reg-'))
-  const env = { ...process.env, HOME: home, USERPROFILE: home }
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home }
+  delete env.CLAUDE_CONFIG_DIR
   const sent: string[] = []
   const commands: unknown[] = []
   let compacts = 0
@@ -323,4 +324,25 @@ test('Personal Coach uses the installed seat for compose and only tags explicit 
   approved = false
   assert.equal((await submit(q)).text, q)
   assert.doesNotMatch(JSON.stringify(await compose()), /own focus/)
+})
+
+test('own updates: off as shipped; switched on, it changes one line once and says so', async () => {
+  const { mkdirSync, writeFileSync } = await import('node:fs')
+  const settings = JSON.stringify({ extraKnownMarketplaces: { machau: { source: { source: 'github', repo: 'munotster88/machau-claude-mod' } } }, model: 'opus' }, null, 2)
+  const compose = async (m: Awaited<ReturnType<typeof load>>) =>
+    ((await m.call('prompt.compose', { tools: ['Bash'] }, { sections: [] })) as { sections: { id: string }[] }).sections.some(s => s.id === 'machau-mod:own-updates')
+  const a = await load()
+  const f = join(a.home, '.claude', 'settings.json')
+  mkdirSync(join(a.home, '.claude'), { recursive: true })
+  writeFileSync(f, settings)
+  assert.equal(await compose(a), false)
+  assert.equal(readFileSync(f, 'utf8'), settings, 'nothing happens without the switch')
+  mkdirSync(join(a.home, '.config', 'machau-mod'), { recursive: true })
+  writeFileSync(join(a.home, '.config', 'machau-mod', 'profile.json'), JSON.stringify({ switches: { ownUpdates: true } }))
+  const b = await load(undefined, a.home)
+  assert.equal(await compose(b), true)
+  assert.equal(JSON.parse(readFileSync(f, 'utf8')).extraKnownMarketplaces.machau.autoUpdate, true)
+  assert.equal(readFileSync(f + '.before-machau-mod', 'utf8'), settings)
+  const c = await load(undefined, a.home)
+  assert.equal(await compose(c), false, 'the next session has nothing to do and says nothing')
 })

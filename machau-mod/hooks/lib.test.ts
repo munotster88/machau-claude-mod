@@ -650,3 +650,24 @@ test('Personal Coach marks one explicitly addressed work question, never the who
   assert.match(section, /mbp-coach:ready/)
   assert.ok(!section.includes(sample))
 })
+
+// ---------- updates of this plugin ----------
+import { ownUpdates, UPDATES_NOTE } from './lib.ts'
+test('only our own source is told to update by itself, and a person who said something keeps it', () => {
+  const file = (machau: unknown, indent: number | string = 2, more: object = {}) =>
+    JSON.stringify({ model: 'opus', extraKnownMarketplaces: { other: { source: { source: 'github', repo: 'x/y' } }, ...(machau ? { machau } : {}) }, enabledPlugins: { 'machau-mod@machau': true }, ...more }, null, indent)
+  const ours = { source: { source: 'github', repo: 'munotster88/machau-claude-mod' } }
+  for (const indent of [2, 4, '\t', 0]) {
+    const t = file(ours, indent)
+    const e = ownUpdates(t)
+    assert.ok(e, String(indent))
+    assert.deepEqual(JSON.parse(t.replace(e.find, () => e.put)), JSON.parse(file({ ...ours, autoUpdate: true })))
+  }
+  assert.equal(file(ours).replace(ownUpdates(file(ours))!.find, () => ownUpdates(file(ours))!.put), file({ ...ours, autoUpdate: true }), 'written as Claude writes it')
+  for (const t of [
+    file({ ...ours, autoUpdate: false }), file({ ...ours, autoUpdate: true }), file(undefined), file({ source: { source: 'github', repo: 'someone/machau-claude-mod' } }),
+    file({ source: { source: 'directory', path: '/x' } }), '', '{', '[]', 'null', '// a note\n' + file(ours), file(ours, 2, { note: '"machau": {"source": {}' }).replace('"note"', '"machau": {"source": {}}, "note"'),
+  ])
+    assert.equal(ownUpdates(t), undefined, t.slice(0, 60))
+  assert.match(UPDATES_NOTE, /switch it off/)
+})

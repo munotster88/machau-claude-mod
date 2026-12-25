@@ -276,6 +276,39 @@ export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
 
 // ---------- version ----------
+// ---------- updates of this plugin (off until the founders say yes) ----------
+// Claude Code updates the plugins of a source by itself only when that source says "autoUpdate": true, and for a source like ours the default is
+// off (code.claude.com/docs, plugins/loading, "Which marketplaces and plugins auto-update"). So without this a colleague stays on the version
+// they once installed. The one line goes into the person's own ~/.claude/settings.json, at our source only.
+const OUR_SOURCE = { source: 'github', repo: 'munotster88/machau-claude-mod' }
+/** The one place to change in the settings file, or undefined when there is nothing to do: our source is not there, it is another one, or it says
+ *  already whether it updates (a person's "false" stays). Anything unusual about the file means: leave it alone. */
+export function ownUpdates(settings: string): { find: string; put: string } | undefined {
+  type S = { extraKnownMarketplaces?: Record<string, { source?: Record<string, unknown>; autoUpdate?: unknown }> }
+  const read = (t: string): S | undefined => {
+    try {
+      const v = JSON.parse(t)
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : undefined
+    } catch {
+      return undefined
+    }
+  }
+  const before = read(settings)
+  const ours = before?.extraKnownMarketplaces?.machau
+  if (!before || !ours?.source || 'autoUpdate' in ours) return
+  if (ours.source.source !== OUR_SOURCE.source || String(ours.source.repo).toLowerCase() !== OUR_SOURCE.repo) return
+  const hits = [...settings.matchAll(/"machau"\s*:\s*\{(\s*)"source"\s*:\s*\{[^{}]*\}/g)]
+  if (hits.length !== 1) return
+  const find = hits[0][0]
+  const put = `${find},${hits[0][1]}"autoUpdate": true`
+  const after = read(settings.split(find).join(put))
+  ours.autoUpdate = true
+  return settings.split(find).length === 2 && JSON.stringify(after) === JSON.stringify(before) ? { find, put } : undefined
+}
+export const UPDATES_NOTE =
+  'The machau-mod plugin has just switched on automatic updates for itself on this computer (only for the company\'s own plugin source; one line in ~/.claude/settings.json, ' +
+  'the file as it was lies beside it as settings.json.before-machau-mod). Tell the person so in one short line in your first reply, and that they can switch it off under /plugin, Marketplaces, machau.'
+
 export const VERSION = '1.9.0' // the same number as .claude-plugin/plugin.json (a test checks it)
 
 // ---------- which computer ----------

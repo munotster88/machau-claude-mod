@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 import {
-  coachSection, coachTurn, CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
+  ownUpdates, UPDATES_NOTE, coachSection, coachTurn, CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
   capacityDeny, chromeDeny, decide, hasLine, hasLiveVerdict, holdReason, isClaudeInChrome, isDeployish, isPlaywright, lastNumberFor, liveClaim,
   maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, routeId, serversIn, shouldDefer,
   sizeMark, smartShrink, startKind, trimInstructions, trimSkills, trimToolList, worthShrinking,
@@ -12,7 +12,7 @@ import {
   KIT_SERVERS, readProfile, roleFrom, roleOf, splitMcp, techDeskOf, type KitState, type Profile, type Role,
 } from './lib.ts'
 import { rulesSection } from './rules.ts'
-import { appendHome, detect, powershell, readCoach, readHome, readMachine, text, within, type Os, type Run } from './host.ts'
+import { appendHome, changeOnce, detect, powershell, readCoach, readHome, readMachine, text, within, type Os, type Run } from './host.ts'
 
 // Machau's Claude mod: one small piece per recurring problem, each with a switch.
 // Add a piece: write its logic in lib.ts with a test, hook it here, add a switch and a README line.
@@ -38,6 +38,7 @@ const DEFAULTS = {
   pollGuard: true, // a timed wake-up under 20 minutes (polling) is refused; wait with a reply watch instead
   personalCoach: false, // approved, trained company seats only
   workRecord: true, // one short record per session (counts and a scrubbed note) to the team collector; no transcript
+  ownUpdates: false, // OFF until the founders say yes: this plugin's own source updates by itself (lib.ts ownUpdates); a person's own "no" stays
   heartbeat: true, // once a day: who has the plugin, its version, Mac or Windows, last use. No content (see COLLECTOR_URL)
 }
 type Switches = typeof DEFAULTS
@@ -59,6 +60,16 @@ const profile = ($: Run): Promise<Profile> =>
   (profileP ??= os($)
     .then(async o => readProfile(await readHome($, o, '.config/machau-mod/profile.json')))
     .catch(() => ({})))
+let updatesP: Promise<boolean> | undefined
+/** Once per session: does our own source update by itself on this computer? If nothing is said about it yet, it is switched on. True = just now. */
+const updatesOn = ($: Run): Promise<boolean> =>
+  (updatesP ??= (async () => {
+    const o = await os($)
+    const edit = ownUpdates(await readHome($, o, '.claude/settings.json'))
+    const done = !!edit && (await changeOnce($, o, '.claude/settings.json', edit.find, edit.put))
+    if (edit) void record($, 'ownUpdates', { switchedOn: done })
+    return done
+  })().catch(() => false))
 let switches: Promise<Switches> | undefined
 /** The switches for this person: the defaults (a few differ on Windows), changed by their profile file if they have one. */
 const sw = ($: Run): Promise<Switches> =>
@@ -570,6 +581,7 @@ export const register: Register = on => {
       brain = brainTools(e.tools)
       if (brain) sections = [...sections, { id: 'machau-mod:company-brain', text: brainSection(brain, await folderNow($)), scope: 'session' as const }]
     }
+    if (set.ownUpdates && (await updatesOn($))) sections = [...sections, { id: 'machau-mod:own-updates', text: UPDATES_NOTE, scope: 'session' as const }]
     // Company rules, the task inbox, and the role kit (the kit once per session, and once a day per connector).
     if (set.companyRules) sections = [...sections, { id: 'machau-mod:company-rules', text: rulesSection(founderEmailOf(await profile($))), scope: 'session' as const }]
     seenConnectors = connectorsSeen(e.tools)
