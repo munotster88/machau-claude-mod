@@ -11,7 +11,7 @@ import {
   COLLECTOR_URL, RECORD_URL, ENROL_URL, enrolCodeIn, readCollector, heartbeatBody, heartbeatDue, istDayOf, looksLikeCorrection, recordBody, newStats, parseRecordReply, recordDue, RECORD_ASK, type RecordStats,
   KIT_SERVERS, readProfile, roleFrom, roleOf, splitMcp, techDeskOf, type KitState, type Profile, type Role,
 } from './lib.ts'
-import { rulesSection } from './rules.ts'
+import { rulesSection, SAFETY_SECTION } from './rules.ts'
 import { appendHome, changeOnce, detect, powershell, readCoach, readHome, readMachine, text, within, type Os, type Run } from './host.ts'
 
 // Machau's Claude mod: one small piece per recurring problem, each with a switch.
@@ -583,6 +583,7 @@ export const register: Register = on => {
     }
     if (set.ownUpdates && (await updatesOn($))) sections = [...sections, { id: 'machau-mod:own-updates', text: UPDATES_NOTE, scope: 'session' as const }]
     // Company rules, the task inbox, and the role kit (the kit once per session, and once a day per connector).
+    sections = [...sections, { id: 'machau-mod:mail-safety', text: SAFETY_SECTION, scope: 'session' as const }]
     if (set.companyRules) sections = [...sections, { id: 'machau-mod:company-rules', text: rulesSection(founderEmailOf(await profile($))), scope: 'session' as const }]
     seenConnectors = connectorsSeen(e.tools)
     inboxHere = set.taskInbox && e.tools.some(t => isMachauChatTool(t, 'list_tasks'))

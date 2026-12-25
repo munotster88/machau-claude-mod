@@ -210,6 +210,7 @@ test('every session gets the company rules; a person can switch them off in thei
   writeFileSync(join(off.home, '.config', 'machau-mod', 'profile.json'), JSON.stringify({ switches: { companyRules: false } }))
   const r2 = await off.call('prompt.compose', { tools: ['Bash'] }, { sections: [] })
   assert.ok(!r2.sections.some((s: { id: string }) => s.id === 'machau-mod:company-rules'))
+  for (const x of [r, r2]) assert.ok(x.sections.some((s: { id: string }) => s.id === 'machau-mod:mail-safety'), 'mail safety stays on')
 })
 
 test('a session with Machau Chat gets the inbox; without it, none', async () => {
