@@ -61,6 +61,16 @@ test('writes and reads its small files under the home folder', async () => {
   assert.equal(await readHome($, os, '../outside'), '') // only the mod's own paths
 })
 
+test('lines written at the same moment all arrive, each one whole', async () => {
+  // Two pieces often log together (a session's first line and a guard's), and several sessions share one file.
+  const os = WIN ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux'
+  const rel = '.local/state/machau-mod/together.jsonl'
+  const lines = Array.from({ length: 8 }, (_, i) => JSON.stringify({ i, text: 'नमस्ते '.repeat(20) }))
+  await Promise.all(lines.map(l => appendHome($, os, rel, l, 60_000)))
+  const got = readFileSync(join(home, rel), 'utf8').split('\n').filter(Boolean)
+  assert.deepEqual(got.sort(), [...lines].sort())
+})
+
 test('reads this computer and reaches a verdict', async () => {
   const os = await detect($)
   if (os !== 'mac' && os !== 'windows') return
