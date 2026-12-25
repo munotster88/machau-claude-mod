@@ -59,8 +59,8 @@ test('does not flag talk about live that is not a claim', () => {
     'The ship check says `VERDICT: LIVE` only when the site answers.',
     "It isn't deployed yet.",
     'We met at the live event.',
-    "I'll check it's live, then tell Nirupam.",
-    "I'll message Nirupam the steps as soon as the ship check says it's live.",
+    "I'll check it's live, then tell Asha.",
+    "I'll message Asha the steps as soon as the ship check says it's live.",
     'Neither change is live yet.',
     '```\nit is live\n```',
   ]) assert.equal(liveClaim(s), undefined, s)
@@ -555,7 +555,7 @@ test('collector file: the last good line wins, bad lines are ignored', () => {
 })
 test('area from the folder keeps only the last folder name', () => {
   assert.equal(areaOf('/Users/ravi/MBP/projects/marketing-ads-crm'), 'marketing-ads-crm')
-  assert.equal(areaOf('C:\\Users\\Saloni\\Work\\bamboostan-app'), 'bamboostan-app')
+  assert.equal(areaOf('C:\\Users\\Asha\\Work\\bamboostan-app'), 'bamboostan-app')
 })
 
 
@@ -603,7 +603,7 @@ test('a [problem] report may hold order numbers and codes, never contact details
   for (const bad of ['call the buyer on 98765 43210', 'mail ravi@example.com', 'key sk-abcdefghijklmnop1234567890', 'password is hunter2xyz']) assert.match(String(probIssue('[problem] x ' + bad)), /Remove it/)
 })
 
-// ---------- Company Brain short form and folder mark (Paramjeet, 28 Nov) ----------
+// ---------- Company Brain short form and folder mark (28 Nov) ----------
 import { folderMark as fMark, folderLine as fLine } from './lib.ts'
 test('the folder tells which company a note belongs to, and whether it is private', () => {
   assert.deepEqual(fMark('/Users/sid/MBP'), { company: 'mbp', confidential: false })

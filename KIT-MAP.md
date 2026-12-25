@@ -51,7 +51,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | keysclip | sid-only | | Sid's key store and clipboard helper (Mac) | 2026-11-28 |
 | verifyguard | sid-only | | Needs Sid's Codex sign-in (ChatGPT subscription) and ~/os/bin/verify.py; staff have neither. Revisit when the team has a shared tester account | 2026-12-06 |
 | review ask | sid-only | | Runs the independent tester on what a colleague sends Sid and replies from Sid's own chat account; needs his Codex sign-in and his desk | 2026-12-06 |
-| kabir | sid-only | | Sid's own agent on Machau Chat, routed to his MBP HQ session and his Live List; Divya's equivalent is Gia in her hub kit | 2026-12-06 |
+| kabir | sid-only | | Sid's own agent on Machau Chat, routed to his MBP HQ session and his Live List; the other founder has one of her own in her hub kit | 2026-12-06 |
 | hq back office | v1 | skill my-hq (back office off by default) | Hook-driven traffic takeover is Sid's; the team version is a plain second session the person starts | 2026-11-28 |
 | hand-over watch | sid-only | | Needs an HQ registry with desks; a staff member's Claude has no desks to hand work to. A generic version (a job handed to another session shows its start or says blocked) is a v2 idea | 2026-11-28 |
 | call Sid | v2 | | The generic core (speak and show a banner on the person's own computer when their Claude truly needs them, once per matter, not at night, with the same no-nagging rules) is useful for the team later; the phone push and the list page are Sid's own set-up | 2026-11-29 |
@@ -98,7 +98,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 
 | piece | status | team equivalent | reason | date |
 |---|---|---|---|---|
-| read before writing | v1 | readThread (1.6.0) | Shakti #3; new in team kit v1 | 2026-11-28 |
+| read before writing | v1 | readThread (1.6.0) | from a colleague's hub; new in team kit v1 | 2026-11-28 |
 | needs-you list | v1 | skill needs-you (1.6.0) | Live list from the person's own tasks | 2026-11-28 |
 | my hq (light) | v1 | skill my-hq (1.6.0) | One main session; back office off by default | 2026-11-28 |
 | company connectors | v1 | .mcp.json (staff app) + skill connectors + `machau connectors` (1.7.0) | staff app, Sutra and Machau Chat carried; Engage and Brain wait: they fail the leaver test | 2026-11-28 |
