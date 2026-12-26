@@ -52,12 +52,9 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | idea deck | sid-only | | A daily swipe deck of the founder's ideas learned from his own swipes and recordings; personal to the founder | 2026-12-11 |
 | big cards broken down | sid-only | | Breaks a big card on the founder's own Kabir list into parts he answers one at a time; his list and HQ only | 2026-12-09 |
 | askGate + question rules | sid-only | | Checks every question put to the founder (his call at all, real choices, a way to say no) on his own Kabir list; staff ask each other directly | 2026-12-09 |
-| hqFilter | sid-only | | Holds sub-session notes that ask nothing and batches them for an HQ session; needs an HQ registry, which staff do not have | 2026-12-09 |
 | hqHealth | sid-only | | Watches the founder's HQ, its scheduled jobs and desks on his Mac; staff have no HQ | 2026-12-09 |
 | outGuard | v2 | | Private-topic, mail-address and read-before-send checks are useful for staff; each person needs their own topic list and address list first | 2026-12-09 |
-| hq operations | sid-only |  | Splits Sid's own HQ into the session he types in and one that takes automatic wake-ups; no one else runs an HQ with desks and an agent | 2026-12-09 |
 | toclaude | sid-only |  | Hands Sid's shared phone screenshots in his "To Claude" chat to his HQ session as saved files; needs his HQ registry and his Kabir agent | 2026-12-09 |
-| rosterguard | decided-no |  | not in team kit: HQ-only guard (MBP HQ may not start one-off sessions; the roster is Sid's MBP set-up) | 2026-12-11 |
 | agent questions | sid-only |  | Wakes Sid's HQ operations session once with a desk's needs_sid or blocked line or next-step question; needs his HQ registry with fixed desks, which staff do not have | 2026-12-14 |
 | passline | sid-only |  | Lets a named list of people reach Sid's HQ while his autopause is on; needs his live chat feed, his HQ registry and his pause | 2026-12-14 |
 | memoryall | sid-only |  | Sid's own memory stores, logins and tools on his Mac | 2026-12-18 |
