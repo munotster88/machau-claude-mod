@@ -264,16 +264,60 @@ export const ROUTE_LABELS = [
   'execution: build, write or fix something to a clear brief',
   'volume: search, read, extract, summarise, classify or format, little judgment',
 ] as const
+// Short names on purpose, for helpers and for sessions: they lead to the newest model of that name, so no version stands here.
 const ROUTE_MODEL = ['opus', 'sonnet', 'haiku'] as const
-const ROUTE_ID = { opus: 'claude-opus-5-5', sonnet: 'claude-sonnet-5-5', haiku: 'claude-haiku-5-5' } as const
 export type Route = (typeof ROUTE_MODEL)[number]
 /** The model for a classifier's answer; Sonnet when it named none. */
 export const routeFor = (label: string | undefined): Route => ROUTE_MODEL[ROUTE_LABELS.indexOf(label as (typeof ROUTE_LABELS)[number])] ?? 'sonnet'
-export const routeId = (route: Route) => ROUTE_ID[route]
+/**
+ * The effort of a session the mod sends to a model, when nobody named one. Without it a new session inherits the effort of the
+ * session that starts it. Sonnet gets work with a clear brief: medium. Work that needs judgment goes to Opus and inherits.
+ */
+export const effortFor = (route: Route) => (route === 'sonnet' ? 'medium' : undefined)
 // Helper types the mod picks a model for. Every other type (Explore, a plugin's specialist) keeps its own.
 export const ROUTED_TYPES = new Set(['general-purpose', 'claude'])
 export const briefFor = (description: string, prompt: string) =>
   `A task being handed to a helper agent.\nTitle: ${description}\nBrief: ${prompt.slice(0, 2000)}`
+
+// ---------- one change, one writing session ----------
+// Two sessions that both change code for the same pull request or branch undo each other's work. A hint, never a refusal.
+const WRITES = /(?<!(?:\b(?:the|a|an|this|that|its|their|your|last|latest|any|each|of|no|not|never|without)|n't)\s)\b(?:fix|build|implement|refactor|edit|change|remove|rename|commit|push|migrate|rebase|resolve|repair|finish|rewrite|add(?!\s+(?:(?:a|your|any)\s+)?(?:comment|note|review)s?\b)|update(?!\s+(?:me|us|on)\b))\b/i
+const ONLY_READS = /\b(?:only (?:read|review|look|check)|(?:read|review)[- ]only(?=\s+(?:session|review|task|check|look)\b|\s*[.,;:)]|\s*$)|just (?:read|review)|no code changes)\b|\b(?:read|review)[- ]only\s*(?=[.,;:)]|$)/im
+/** Does this brief ask for changes to code? "Review the fix in #12" does not, "Review #12 and fix what you find" does. */
+export const changesCode = (text: string) => WRITES.test(text) && !ONLY_READS.test(text)
+
+// A bare # with five digits is a customer's order here, not a pull request.
+const NUMBER = /(?:\b(?:PR|pull request|issue)\s*(?:number\s*|no\.?\s*)?#?|\/(?:pull|issues)\/|(?<![\w&/])#(?=\d{2,4}\b))(\d{1,5})\b/i
+const BRANCH = /\bbranch\s+[`'"]?([\w.-]+\/[\w./-]*\w|\w+(?:-\w+)+)|[`'"]([\w.-]+\/[\w./-]*\w)[`'"]\s+branch\b/i
+/** The change a brief is about: its first pull request or issue number and its first branch, the title before the text. */
+export function changeRefs(title: string, prompt: string): string[] {
+  const first = (re: RegExp) => { const m = re.exec(title) ?? re.exec(prompt); return m?.[1] ?? m?.[2] }
+  const number = first(NUMBER)
+  const branch = first(BRANCH)?.replace(/^origin\//, '')
+  return [...(number ? [`#${Number(number)}`] : []), ...(branch && !/^(?:main|master|develop|staging)$/.test(branch) ? [branch] : [])]
+}
+/** One name for a project, whichever of its worktrees the session works in. */
+export const projectOf = (folder: string) => folder.replace(/\\/g, '/').replace(/\/\.claude\/worktrees\/.*$/, '').replace(/\/+$/, '').toLowerCase()
+
+export type Writer = { at: string; project: string; refs: string[]; title: string }
+const WRITER_HOURS = 24
+/** The newest session of the last day that changes code for one of these refs, from the mod's own list (one JSON line each). */
+export function otherWriter(file: string, project: string, refs: string[], now: Date): { ref: string; writer: Writer } | undefined {
+  for (const line of file.split('\n').reverse()) {
+    let w: Writer
+    try { w = JSON.parse(line) as Writer } catch { continue }
+    if (w?.project !== project || !Array.isArray(w.refs)) continue
+    const age = now.getTime() - Date.parse(w.at)
+    if (!(age >= 0 && age < WRITER_HOURS * 3_600_000)) continue
+    const ref = refs.find(r => w.refs.includes(r))
+    if (ref) return { ref, writer: w }
+  }
+  return undefined
+}
+export const writerHint = (ref: string, w: Writer) => {
+  const t = new Date(w.at)
+  return `One change, one writing session (machau-mod): ${ref} already has a session that changes code ("${w.title}", started at ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}), so let the new one only read, unless that one is finished.`
+}
 
 // ---------- version ----------
 export const VERSION = '1.9.0' // the same number as .claude-plugin/plugin.json (a test checks it)

@@ -650,3 +650,34 @@ test('Personal Coach marks one explicitly addressed work question, never the who
   assert.match(section, /mbp-coach:ready/)
   assert.ok(!section.includes(sample))
 })
+
+import { changeRefs, changesCode, effortFor, otherWriter, projectOf, writerHint } from './lib.ts'
+import { readFileSync as readSource } from 'node:fs'
+test('no model version stands in the code: short names lead to the newest', () => {
+  for (const f of ['lib.ts', 'register.ts']) assert.doesNotMatch(readSource(new URL(f, import.meta.url), 'utf8'), /claude-(?:opus|sonnet|haiku)-\d/, f)
+  assert.deepEqual([effortFor('sonnet'), effortFor('opus'), effortFor('haiku')], ['medium', undefined, undefined])
+})
+test('a brief that changes code is told from one that only reads', () => {
+  for (const t of ['Fix the login in PR #1219', 'Review #1219 and fix what you find', 'Finish branch feat/x and push', 'Add the export button', "Don't touch the API; change the button", 'Update the page', 'Resolve the conflicts on #12'])
+    assert.equal(changesCode(t), true, t)
+  for (const t of ['Review PR #1219 and report', 'Review the fix in #1219', 'Check the build of #1219', 'Read-only: look at #1219 and fix nothing', 'Only review #1219, then add a comment', 'Explain the change in #12 and update me', 'Do not push, do not edit: tell me why #12 is red', "Read #12, don't change it"])
+    assert.equal(changesCode(t), false, t)
+})
+test('the change a brief is about: number and branch, the title first', () => {
+  const r = (title: string, prompt = '') => changeRefs(title, prompt)
+  assert.deepEqual(r('Fix #1219', 'The test of #1180 fails'), ['#1219'])
+  for (const t of ['PR 1219', 'pull request #1219', 'https://github.com/a/b/pull/1219', 'issue no. 1219', 'pr#1219']) assert.deepEqual(r('Fix it', t), ['#1219'], t)
+  assert.deepEqual(r('Fix it', 'Work on branch `feat/orders-list`.'), ['feat/orders-list'])
+  assert.deepEqual(r('Fix it', 'On the `origin/feat/x` branch, PR 7'), ['#7', 'feat/x'])
+  for (const t of ['Order #36226 is late', 'Our #1 goal', 'colour #123456', 'colour #12345f', 'Cut a branch from main', 'on branch main', 'branch origin/main', 'the branch is old', 'room a#12']) assert.deepEqual(r('Fix it', t), [], t)
+})
+test('another writing session: same project, same change, within a day; the newest counts', () => {
+  const now = new Date('2026-12-26T12:00:00Z')
+  const line = (h: number, project: string, refs: string[], title: string) => JSON.stringify({ at: new Date(now.getTime() - h * 3_600_000).toISOString(), project, refs, title })
+  const file = [line(30, 'c:/a', ['#5'], 'yesterday'), line(3, '/a', ['#5'], 'old'), 'broken {', 'null', line(2, '/a', ['#5', 'feat/x'], 'new'), line(1, '/b', ['#5'], 'elsewhere'), line(-1, '/a', ['#9'], 'future'), ''].join('\n')
+  assert.equal(otherWriter(file, '/a', ['#5'], now)?.writer.title, 'new')
+  assert.deepEqual([otherWriter(file, '/a', ['#6', 'feat/x'], now)?.ref, otherWriter(file, '/a', ['#6'], now), otherWriter(file, 'c:/a', ['#5'], now), otherWriter(file, '/a', ['#9'], now), otherWriter('', '/a', ['#5'], now)], ['feat/x', undefined, undefined, undefined, undefined])
+  assert.equal(projectOf('/Users/x/Code/App/.claude/worktrees/brave-fox-1/'), projectOf('/users/x/code/app'))
+  assert.equal(projectOf('C:\\Code\\App\\.claude\\worktrees\\a'), 'c:/code/app')
+  assert.match(writerHint('#5', { at: now.toISOString(), project: '/a', refs: ['#5'], title: 'Fix 5' }), /^One change, one writing session \(machau-mod\): #5 already has a session that changes code \("Fix 5", started at \d\d:\d\d\), so let the new one only read, unless that one is finished\.$/)
+})

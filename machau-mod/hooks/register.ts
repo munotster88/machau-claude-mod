@@ -2,7 +2,7 @@ import type { Register } from 'claude-code'
 import {
   coachSection, coachTurn, CAPACITY, KEEP_ON_SHRINK, brainNudge, brainSection, folderMark, brainTools, isBrainCapture, sharesWork, type BrainTools, ON_DEMAND_INDEX, PLAN_NONE, ROUTED_TYPES, ROUTE_LABELS, SIZE_NUDGE, VERSION, WRAP_TOOL, asksOverride, asksShrink, briefFor,
   capacityDeny, chromeDeny, decide, hasLine, hasLiveVerdict, holdReason, isClaudeInChrome, isDeployish, isPlaywright, lastNumberFor, liveClaim,
-  maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, routeId, serversIn, shouldDefer,
+  maskSecrets, osDefaults, parseMacReading, parseWindowsReading, plainPrompt, planTick, playwrightDeny, routeFor, effortFor, changesCode, changeRefs, projectOf, otherWriter, writerHint, serversIn, shouldDefer,
   sizeMark, smartShrink, startKind, trimInstructions, trimSkills, trimToolList, worthShrinking,
   INBOX_NUDGE, INBOX_SECTION, ROLE_ASK, ROLE_KITS, dayOf, founderEmailOf, inboxDue, isMachauChatTool, isSendMessage, kitCheck, kitNames, kitSection, kitStateFor, kitToldIn,
   CONNECTORS_ASK, asksConnectors, connectorsSeen, asksCheck, checkAsk,
@@ -24,7 +24,8 @@ const DEFAULTS = {
   noBlankChrome: true, // never a new logged-out Chrome window (Playwright); the person's own Chrome or the built-in browser
   secretMask: true, // keys and passwords in command output are masked before Claude and the transcript see them
   contextTrim: true, // heavy tools load on demand; tool names, connector instructions and skills lists are shortened
-  modelRouting: true, // a helper started without a model gets Opus, Sonnet or Haiku by what its work needs
+  modelRouting: true, // a helper or session started without a model gets Opus, Sonnet or Haiku by what its work needs; a Sonnet session starts at medium effort
+  oneWriter: true, // a second session that changes code for the same pull request or branch: a hint, never a refusal
   planTick: true, // a task-list step that has shown as running for 8 tool calls gets a reminder to tick it
   sessionSize: true, // past 300k tokens, between tasks: save the working state; "shrink this session" shortens the history in place
   smartShrink: true, // a shrink keeps every word between the person and Claude and drops only old tool work
@@ -114,6 +115,25 @@ async function capacityHold($: Run, tool: string, e: unknown, isSession: boolean
   }
 }
 
+// One change, one writing session: the sessions started on this computer that change code, one line each.
+const WRITERS_FILE = `${STATE}/writers`
+/** Notes a started session that changes code, and gives the hint when its change already has one. Never fails a start. */
+async function writerNote($: Run, a: { title?: string; prompt?: string; cwd?: string }): Promise<string | undefined> {
+  try {
+    const refs = changeRefs(a.title ?? '', a.prompt ?? '')
+    if (!refs.length || !changesCode(`${a.title ?? ''}\n${a.prompt ?? ''}`)) return undefined
+    const o = await os($)
+    const project = projectOf(a.cwd ?? (await here($, o)))
+    const now = new Date()
+    const found = otherWriter(await readHome($, o, WRITERS_FILE), project, refs, now)
+    const title = maskSecrets(a.title ?? '').text.replace(/\s+/g, ' ').slice(0, 60)
+    await appendHome($, o, WRITERS_FILE, JSON.stringify({ at: now.toISOString(), project, refs, title }))
+    if (!found) return undefined
+    void record($, 'oneWriter', { ref: found.ref, title })
+    return writerHint(found.ref, found.writer)
+  } catch { return undefined }
+}
+
 const LIVE_NUDGE = (sentence: string) =>
   `Ship check guard (machau-mod): your reply said "${sentence}" but since the last merge, push or deploy command in this ` +
   'session no `~/os/bin/ship-check.py` run has returned VERDICT: LIVE. Run the ship check now, then say plainly ' +
@@ -143,10 +163,13 @@ async function postCollector($: Run, url: string, token: string | undefined, bod
   return String(await within($.process.run(powershell(`$env:TOKEN='${token ?? ''}'; Invoke-RestMethod -Method Post -Uri '${url}' ${hdr}-ContentType 'application/json' -Body '${body.replace(/'/g, "''")}' | ConvertTo-Json -Compress`)).then(text), 12000, ''))
 }
 
+let hereP: Promise<string> | undefined
+/** The folder this session runs in, read once through the shell (Mac and Windows). */
+const here = ($: Run, o: Os): Promise<string> =>
+  (hereP ??= within($.process.run(o === 'windows' ? powershell('[Console]::Out.Write((Get-Location).Path)') : ['/bin/sh', '-c', 'pwd']).then(text), 6000, '').then(p => p.trim()))
 let folderP: Promise<ReturnType<typeof folderMark>> | undefined
-/** The company mark of the folder this session runs in, read once through the shell (Mac and Windows). */
-const folderNow = ($: Run) => (folderP ??= os($).then(async o =>
-  folderMark((await within($.process.run(o === 'windows' ? powershell('[Console]::Out.Write((Get-Location).Path)') : ['/bin/sh', '-c', 'pwd']).then(text), 6000, '')).trim())).catch(() => folderMark('')))
+/** The company mark of that folder. */
+const folderNow = ($: Run) => (folderP ??= os($).then(async o => folderMark(await here($, o))).catch(() => folderMark('')))
 let seenConnectors: string[] = [] // company connector names this session has, from the session's tool list
 const chatsRead = new Set<string>() // chats whose messages this session has read
 const recStats = new Map<string, RecordStats>()
@@ -346,19 +369,26 @@ export const register: Register = on => {
       }
     }
 
-    // Model routing for a separate session started without a model.
+    // Model routing for a separate session started without a model. A saved environment (preset) brings the person's own choice.
     let call = e
-    const args = e as unknown as { model?: string; prompt?: string; title?: string; context?: string; proposal_id?: string }
-    if ((await sw($)).modelRouting && tool === 'mcp__ccd_session__start_session' && !args.model && args.prompt && !args.proposal_id && args.context !== 'fork') {
+    const args = e as unknown as { model?: string; effort?: string; preset?: string; prompt?: string; title?: string; context?: string; proposal_id?: string; initiation?: string; cwd?: string }
+    if ((await sw($)).modelRouting && tool === 'mcp__ccd_session__start_session' && !args.model && !args.preset && args.prompt && !args.proposal_id && args.context !== 'fork') {
       const label = await $.model.classify(briefFor(args.title ?? '', args.prompt), ROUTE_LABELS).catch(() => undefined)
       const route = routeFor(label)
-      void record($, 'modelRouting', { kind: 'session', title: args.title, route })
-      call = { ...e, model: routeId(route) } as typeof e
+      const effort = args.effort ?? effortFor(route)
+      void record($, 'modelRouting', { kind: 'session', title: args.title, route, effort })
+      call = { ...e, model: route, ...(effort ? { effort } : {}) } as typeof e
     }
 
     let r = await next(call)
     if (r.deny !== undefined) return r
     if (tool === WRAP_TOOL && e.agentId === undefined) wrappedThisTurn = true
+
+    // One change, one writing session. A proposal has not started yet, so it does not count.
+    if (tool === 'mcp__ccd_session__start_session' && !r.isError && !args.proposal_id && (args.initiation ?? 'user_asked') === 'user_asked' && (await sw($)).oneWriter) {
+      const hint = await writerNote($, args)
+      if (hint) r = { ...r, context: [...(r.context ?? []), hint] }
+    }
 
     // Role kit check: a connector of the person's kit that answers is done for today; a kit-check message to the desk is
     // remembered, so the desk hears about one connector once a day.
