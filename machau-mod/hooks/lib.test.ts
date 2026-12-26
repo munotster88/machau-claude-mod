@@ -404,10 +404,11 @@ test('the kit check reads one day of stamps: missing, due and already reported',
   assert.deepEqual([...st.ok], ['machau-chat'], 'yesterday does not count')
   assert.deepEqual([...st.told], ['engage'])
   const c = kitCheck('marketing', ['mcp__machau-chat__list_tasks', 'mcp__company-brain-cloud__brain_ask'], st)
-  assert.deepEqual(c.missing, [], 'engage is missing, but the desk was told today: quiet until tomorrow')
+  assert.deepEqual(c.missing, [], 'engage is not there, and joins later')
   assert.deepEqual(c.due, ['company-brain-cloud'])
   assert.deepEqual(c.told, ['engage'])
-  assert.deepEqual(kitCheck('marketing', ['mcp__machau-chat__list_tasks'], kitStateFor('', day)).missing, ['company-brain-cloud', 'engage'], 'nothing told yet')
+  assert.deepEqual(kitCheck('marketing', ['mcp__machau-chat__list_tasks'], kitStateFor('', day)).missing, [], 'both join later: never called missing, as "machau check" says')
+  assert.deepEqual(kitCheck('website', ['mcp__machau-chat__list_tasks'], kitStateFor('', day)).missing, ['bamboostan-app'], 'one a role really needs still is')
 })
 
 test('a connector is known under the names people really have: another name, or a bare id with its own tools', () => {
@@ -449,7 +450,7 @@ test('a kit whose connectors all answered today has no section; a failing one ge
   const tools = ROLE_KITS.accounts.map(s => `mcp__${s}__ping`)
   assert.equal(kitSection('accounts', kitCheck('accounts', tools, kitStateFor(all, day)), 'x'), undefined)
   const none = kitSection('tech', kitCheck('tech', ['mcp__machau-chat__list_tasks'], kitStateFor('', day)), 'the founder')
-  assert.ok(none?.includes('Not connected in this session: company-brain-cloud, aws-mcp, plugin_cloudflare_cloudflare.'))
+  assert.ok(none?.includes('Not connected in this session: aws-mcp, plugin_cloudflare_cloudflare.'))
   assert.ok(none?.includes(KIT_MARK + ' connector not working: <connector>.'))
   assert.ok(none?.includes('connector not working: <connector> connector') === false)
   assert.ok(none?.includes('Tech & Access has been told'))
