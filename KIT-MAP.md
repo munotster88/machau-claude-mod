@@ -14,23 +14,15 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | secretmask | in-team | secretMask | Same piece | 2026-11-28 |
 | contexttrim | in-team | contextTrim | Same piece | 2026-11-28 |
 | modelrouting | in-team | modelRouting | Same piece | 2026-11-28 |
-| savecap | sid-only |  | Sid's one-capture-per-task rule for his Company Brain | 2026-11-28 |
-| readablepage | sid-only |  | Sid reads pages, not .md; staff do not share the habit | 2026-11-28 |
 | dictationnames | sid-only |  | Reads Sid's vault and his dictation mistakes | 2026-11-28 |
-| factcatcher | sid-only |  | Files facts in Sid's MBP vault | 2026-11-28 |
 | sessionsize | in-team | session shrink | Same, with "shrink this session" | 2026-11-28 |
 | quiet nudges | v2 |  | Team plugin nudges with a prompt; quiet Stop-hook notes need testing on staff plans | 2026-11-28 |
 | smartshrink | in-team | smartShrink | Same piece | 2026-11-28 |
-| autoshrink | in-team | session shrink (automatic) | Same piece | 2026-11-28 |
-| selfdrive | v2 |  | Costs a small model call per reply; wait for plan-limit data | 2026-11-28 |
-| autorecall | v2 |  | Needs a place for each person's memory and a privacy decision | 2026-11-28 |
-| plantick | in-team | task-list ticks | Same piece | 2026-11-28 |
 | one desk per company | v2 |  | Parallel sessions drain individual plans; built around Sid's chat | 2026-11-28 |
 | bil text in a shared person's chat | sid-only |  | BIL clean room, Sid only | 2026-11-28 |
 | prompts are not recordings | sid-only |  | NeoSapien round, Sid only | 2026-11-28 |
 | chatwatch | v2 |  | Needs the app open and a minute timer; preset reply watch used in v1 | 2026-11-28 |
 | until | v2 |  | v1 has presets only; custom shell checks must be PowerShell on Windows | 2026-11-28 |
-| pollguard | v1 | pollGuard (1.6.0) | Built in team kit v1 | 2026-11-28 |
 | daily round | sid-only |  | NeoSapien digest, Sid only | 2026-11-28 |
 | desk keeper | v2 |  | Only with desks | 2026-11-28 |
 | memory line | sid-only |  | Mac memory pressure line | 2026-11-28 |
@@ -38,13 +30,8 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | deskguard | v2 |  | Only with HQ and desks | 2026-11-28 |
 | waiting-list check | v2 |  | Follows the waiting list once it runs for staff | 2026-11-28 |
 | hq wake-ups | v2 |  | Only with HQ and desks | 2026-11-28 |
-| picklist | v2 |  | Widget tool not proven on staff plans | 2026-11-28 |
-| bossguard | sid-only |  | Sid's boss and employee session split | 2026-11-28 |
 | capacitygate | in-team | capacity check | Same idea; Windows reading of memory included | 2026-11-28 |
 | waiting list | v1 | put-offs skill (1.6.0) | Put-offs become tasks, in the person's own connector | 2026-11-28 |
-| taskregister | v2 |  | Needs a per-person task file | 2026-11-28 |
-| sidedesk | v2 |  | Parallel desk session; costs plan | 2026-11-28 |
-| voice | sid-only |  | ffmpeg and a local model on Sid's Mac | 2026-11-28 |
 | team inbox | in-team | task inbox | Same idea, inside the plugin | 2026-11-28 |
 | strip | v2 |  | Mac app hook; the needs-you page replaces it in v1 | 2026-11-28 |
 | scoreboard | in-team | events.jsonl log | Same local log | 2026-11-28 |
@@ -59,7 +46,6 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | sidAnswered | sid-only | | Replies on Sid's own account by his desks; staff Claudes do not reply on someone else's behalf | 2026-12-08 |
 | rightPerson | sid-only | | Holds a request sent from Sid's own account when its topic belongs to another colleague; staff Claudes do not send in his name | 2026-12-22 |
 | chatCount | sid-only |  | Tells a session how many messages a colleague already got today from Sid's own account through Claude; staff Claudes do not send in his name. | 2026-12-25 |
-| figureGuard | v2 | | A figure that disagrees with one already given goes back to be reconciled; staff need a ledger per person and their own sources first | 2026-12-08 |
 | chromeguard | v2 | | Staff use chrome.sh too, so the same hijack can hit them; needs Chrome for Testing installed and CHROME_PATH set on staff Macs first | 2026-12-09 |
 | improvement loop | sid-only | | Plan cards for the founder's own yes on his Live List, built by his HQ session from his radar; staff do not approve company plans | 2026-12-08 |
 | ready cards | sid-only | | Built-and-parked opportunities that only the founder switches live from his Kabir card; staff do not decide company changes | 2026-12-11 |
@@ -76,16 +62,12 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | passline | sid-only |  | Lets a named list of people reach Sid's HQ while his autopause is on; needs his live chat feed, his HQ registry and his pause | 2026-12-14 |
 | memoryall | sid-only |  | Sid's own memory stores, logins and tools on his Mac | 2026-12-18 |
 | hqline | decided-no |  | Sid's HQ only: lets needs_sid, blocked and urgent lines from the fixed desks and agents reach main HQ through the autopause (off by default); needs his HQ registry and pause | 2026-12-17 |
-| wrapupguard | sid-only |  | Refuses a question in the next-step box of Sid's role sessions (his role folders and his waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
 | dnd | v2 |  | General per-session do-not-disturb queue (held wake-ups, held messages, one digest); useful for any manager session, but port it after a week of Sid using it | 2026-12-18 |
-| finalaskguard | sid-only |  | Sends back a question left at the end of a role session's reply (Sid's role folders and waiting list); fixes the stale yellow dot on his Mac | 2026-12-18 |
 | waitguard | v2 |  | Refuses timer, cron, scheduled-task, /loop and sleep-loop waits for a person, mail or chat and points to wait-for; port once the team has its own wait-for | 2026-12-18 |
-| planguard | v1 | planGuard (reads the person's own company register only) | CTO 18 Dec 2026: only adds one line of context when a call talks of a free tier or signing up and names a vendor on the session company's register of paid plans; never blocks; no register means nothing. Needs the company's subscriptions page | 2026-12-18 |
 | knowledgeguard | sid-only |  | CTO 19 Dec 2026: the knowledge guard, content placement and nightly audit rest on memory-all (mem.py decide, the sorter) and Sid's company folders, which the team kit does not carry; revisit when memory-all reaches the team | 2026-12-19 |
 | jobguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice): converts hidden background commands to `~/os/bin/job run` (tmux session jobs) and timed outside waits to `wait-for`; rests on Sid's ~/os scripts, tmux and the CTO's watcher; revisit if the team gets its own job runner | 2026-12-19 |
 | mergeguard | sid-only |  | CTO 19 Dec 2026: converts a bypass merge (`gh pr merge --admin`, the REST merge endpoint) to `~/os/bin/pr-merge`, which checks Jarvis and resolves Jarvis's fixed threads; rests on Sid's ~/os and the Jarvis reviewer; revisit if the team repos get the same ruleset and reviewer | 2026-12-19 |
 | clockguard | v2 |  | CTO 19 Dec 2026 (Sid 01:26). Correct invented log times and advise on plans and wakes. Send back a later date or distant clock without a named outside wait in the same sentence. Allow unchanged SendMessage retries within ten minutes and continue a delayed final reply silently once. Port with the team's own log, wake and messaging tools. | 2026-12-19 |
-| frontmatterautofill | sid-only |  | Role note metadata depends on Sid's folder layout and chief ownership map. | 2026-12-19 |
 | handoffdoc | v2 |  | Tooling chief 19 Dec 2026: handoff document before compaction (Sid, voice 14:46). Staff sessions rarely reach the 500k-token point; prove it on Sid's sessions for a week first (masking of secrets and verbatim keeping of the person's own words), then ship to staff with smartShrink, writing only into the staff member's own folder | 2026-12-19 |
 | handoffPage | v2 |  | Improver 25 Dec 2026: a chat goes on from a one-page handoff instead of being compacted (Sid, 24 Dec 20:14). Off for every chat until its first real test on 25 Dec 18:00; prove it on Sid's own chats first, then decide together with handoffdoc. | 2026-12-25 |
 | cardInReply | sid-only |  | Improver 25 Dec 2026: the line "Open it here" beneath a reply names Sid's own cards (bin/waiting.py, his list in Machau Chat), which the team does not have. | 2026-12-25 |
@@ -105,3 +87,6 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | report a problem | v1 | skill report-problem + rule + [problem] guard (1.8.0) | Sid 28 Nov: solve it with Claude first; if not, a six-part report to Sid's chat desk, only on the person's yes | 2026-11-28 |
 | onboarding kit | v1 | skill onboard + `machau check` + one pasted line (1.8.0) | Sid 30 Nov: one kit after which the person's own Claude sets itself up; self-check ends in one line | 2026-11-30 |
 | personal coach | in-team | personalCoach (1.9.0, off) | Approved seat training, shared read-only research and explicit work-question tags in the Team Coach session feed | 2026-12-19 |
+| autoshrink | in-team | session shrink (automatic) | Same piece | 2026-11-28 |
+| plantick | in-team | task-list ticks | Same piece | 2026-11-28 |
+| pollguard | v1 | pollGuard (1.6.0) | Built in team kit v1 | 2026-11-28 |
