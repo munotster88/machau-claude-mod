@@ -224,14 +224,14 @@ test('a session with Machau Chat gets the inbox; without it, none', async () => 
 
 test('a person picks a role once; the kit is checked, and an answering connector is stamped for the day', async () => {
   const m = await load()
-  await m.call('prompt.submit', { origin: { kind: 'human' }, text: 'my role is marketing' }, {})
+  await m.call('prompt.submit', { origin: { kind: 'human' }, text: 'my role is website' }, {})
   const picked = (await m.logged('roleKitCheck', lines => lines.some(l => l.detail.picked))).find(l => l.detail.picked)
-  assert.equal(picked?.detail.picked, 'marketing')
+  assert.equal(picked?.detail.picked, 'website')
   const tools = ['mcp__machau-chat__list_tasks', 'mcp__company-brain-cloud__brain_ask']
   const r = await m.call('prompt.compose', { tools }, { sections: [] })
   const kit = r.sections.find((s: { id: string }) => s.id === 'machau-mod:role-kit')
   assert.ok(kit, 'the kit check is shown to Claude')
-  assert.ok(String(kit.text).includes('Not connected in this session: engage.'))
+  assert.ok(String(kit.text).includes('Not connected in this session: bamboostan-app.'))
   await m.call('tool.call', { tool: 'mcp__machau-chat__list_tasks' }, { result: { stdout: '[]' } })
   const ok = (await m.logged('roleKitCheck', lines => lines.some(l => l.detail.answered))).find(l => l.detail.answered)
   assert.equal(ok?.detail.answered, 'machau-chat')
