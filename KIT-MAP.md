@@ -92,6 +92,7 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | refusalReason | v2 |  | Improver 25 Dec 2026: a call refused by a settings rule says which rule and that nothing ran. Useful to everybody and without Sid's data; let it run a week on Sid's chats first (review 1 Jan 2027). | 2026-12-25 |
 | plainSyntax | v2 |  | Improver 25 Dec 2026: a command Claude Code cannot read for sure goes back to the session when it deletes nothing. Useful for the team too; first a few days on Sid's Mac. | 2026-12-25 |
 | sessionLock | sid-only |  | Improver 25 Dec 2026: closes named tools for one named session on Sid's Mac (the Meta Ads desk in Paradev), where its folder's settings do not reach it. The team has no such desks. | 2026-12-25 |
+| holdGuard | sid-only |  | Improver 27 Dec 2026: shows the CTO's standing bans when a live switch is set over ssh. It reads the CTO's own page on Sid's Mac, and staff set no switches on servers. | 2026-12-27 |
 
 ## Team-only pieces (not in Sid's mod, so never "stale")
 
