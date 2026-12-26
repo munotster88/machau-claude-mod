@@ -49,7 +49,6 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | strip | v2 |  | Mac app hook; the needs-you page replaces it in v1 | 2026-11-28 |
 | scoreboard | in-team | events.jsonl log | Same local log | 2026-11-28 |
 | keysclip | sid-only | | Sid's key store and clipboard helper (Mac) | 2026-11-28 |
-| verifyguard | sid-only | | Needs Sid's Codex sign-in (ChatGPT subscription) and ~/os/bin/verify.py; staff have neither. Revisit when the team has a shared tester account | 2026-12-06 |
 | review ask | sid-only | | Runs the independent tester on what a colleague sends Sid and replies from Sid's own chat account; needs his Codex sign-in and his desk | 2026-12-06 |
 | kabir | sid-only | | Sid's own agent on Machau Chat, routed to his MBP HQ session and his Live List; the other founder has one of her own in her hub kit | 2026-12-06 |
 | hq back office | v1 | skill my-hq (back office off by default) | Hook-driven traffic takeover is Sid's; the team version is a plain second session the person starts | 2026-11-28 |
@@ -87,7 +86,6 @@ When a working-method fix is made in Sid's set-up: add the piece to sid-mod's RE
 | mergeguard | sid-only |  | CTO 19 Dec 2026: converts a bypass merge (`gh pr merge --admin`, the REST merge endpoint) to `~/os/bin/pr-merge`, which checks Jarvis and resolves Jarvis's fixed threads; rests on Sid's ~/os and the Jarvis reviewer; revisit if the team repos get the same ruleset and reviewer | 2026-12-19 |
 | clockguard | v2 |  | CTO 19 Dec 2026 (Sid 01:26). Correct invented log times and advise on plans and wakes. Send back a later date or distant clock without a named outside wait in the same sentence. Allow unchanged SendMessage retries within ten minutes and continue a delayed final reply silently once. Port with the team's own log, wake and messaging tools. | 2026-12-19 |
 | frontmatterautofill | sid-only |  | Role note metadata depends on Sid's folder layout and chief ownership map. | 2026-12-19 |
-| sidreviewguard | sid-only |  | CTO 19 Dec 2026 (Sid, voice 01:00): after LIVE, "done" needs a Codex-as-Sid review PASS (~/os/bin/sid-review); needs Sid's Codex sign-in and his own rules and decisions, which staff have neither of. Revisit with a shared tester account | 2026-12-19 |
 | handoffdoc | v2 |  | Tooling chief 19 Dec 2026: handoff document before compaction (Sid, voice 14:46). Staff sessions rarely reach the 500k-token point; prove it on Sid's sessions for a week first (masking of secrets and verbatim keeping of the person's own words), then ship to staff with smartShrink, writing only into the staff member's own folder | 2026-12-19 |
 | handoffPage | v2 |  | Improver 25 Dec 2026: a chat goes on from a one-page handoff instead of being compacted (Sid, 24 Dec 20:14). Off for every chat until its first real test on 25 Dec 18:00; prove it on Sid's own chats first, then decide together with handoffdoc. | 2026-12-25 |
 | cardInReply | sid-only |  | Improver 25 Dec 2026: the line "Open it here" beneath a reply names Sid's own cards (bin/waiting.py, his list in Machau Chat), which the team does not have. | 2026-12-25 |
