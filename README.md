@@ -8,7 +8,8 @@ It does nothing in ordinary chat.
 | Personal Coach | In a trained company workspace, start a work question with **Personal Coach:** to get guidance for your role | off per seat |
 | Secret mask | Keys and passwords in command output are masked before Claude and the saved transcript see them | on |
 | Context trim | Sessions start smaller: big connectors show as one line, long instructions arrive when first needed | on |
-| Model routing | A helper started without a model gets Opus, Sonnet or Haiku by what its work needs | on |
+| Model routing | A helper or a session started without a model gets the newest Opus, Sonnet or Haiku by what its work needs. A session sent to Sonnet starts at medium effort when none was named. A model or effort you name, and a saved environment, always win | on |
+| One change, one writing session | Starting a second session that changes code for the same pull request or branch within a day gives Claude a one-line hint to let it only read. Nothing is refused | on |
 | Task-list ticks | In the Claude app, a step of the task list that has shown as running for 8 tool calls gets a reminder to tick it, so the list moves while the work runs | on |
 | Session shrink | A long session is shortened in place: every word between you and Claude is kept, old tool output becomes one-line receipts. Past 300k tokens it happens by itself between tasks; "shrink this session" does it on request | on |
 | Capacity check | A new session or helper is held when the computer has no memory left for it. Type "start it anyway" to set it aside for 10 minutes | on |
