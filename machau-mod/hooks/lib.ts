@@ -682,8 +682,9 @@ export const INBOX_EVERY_MS = 30 * 60_000
 export const TECH_DESK_LABEL = 'Tech & Access'
 export const ROLES = ['tech', 'website', 'marketing', 'marketplaces', 'customer care', 'accounts', 'operations'] as const
 export type Role = (typeof ROLES)[number]
-// The connectors a role needs, by the server name Claude sees (mcp__<server>__<tool>). Every role needs Machau Chat and the
-// Company Brain. Edit a kit here and the next mod update reaches everyone.
+// The connectors a role needs, by the server name Claude sees (mcp__<server>__<tool>). Every role needs Machau Chat. One that
+// joins later (LATER_CONNECTORS) is checked where a person has it, and never called missing. Edit a kit here and the next mod
+// update reaches everyone.
 const COMMON_CONNECTORS = ['machau-chat', 'company-brain-cloud'] as const
 export const ROLE_KITS: Readonly<Record<Role, readonly string[]>> = {
   tech: [...COMMON_CONNECTORS, 'aws-mcp', 'plugin_cloudflare_cloudflare'],
@@ -762,7 +763,7 @@ export function kitCheck(role: Role, tools: readonly string[], st: KitState) {
   const have = new Set(kitNames(tools).values())
   const kit = ROLE_KITS[role]
   return {
-    missing: kit.filter(c => !have.has(c) && !st.told.has(c)),
+    missing: kit.filter(c => !have.has(c) && !st.told.has(c) && !(LATER_CONNECTORS as readonly string[]).includes(c)),
     due: kit.filter(c => have.has(c) && !st.ok.has(c) && !st.told.has(c)),
     told: kit.filter(c => st.told.has(c)),
   }
