@@ -1,5 +1,7 @@
 name: test
 on:
+  schedule:
+    - cron: '57 19 * * *'
   pull_request:
     # Only when a pull request is marked "Ready for review": a push starts nothing, so this runs once, on the version about to go live.
     types: [ready_for_review]
