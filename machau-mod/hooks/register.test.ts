@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { ROUTE_LABELS } from './lib.ts'
 
 const WIN = process.platform === 'win32'
 const MAC = process.platform === 'darwin'
@@ -22,6 +23,7 @@ async function load(reading?: () => string, sameHome?: string) {
   const sent: string[] = []
   const commands: unknown[] = []
   let compacts = 0
+  let label: string | undefined
   const isReading = (argv: readonly string[]) =>
     argv.some(a => a.includes('hw.memsize')) || (argv[0] === 'powershell.exe' && Buffer.from(argv[argv.length - 1], 'base64').toString('utf16le').includes('Win32_OperatingSystem'))
   const $ = {
@@ -34,7 +36,7 @@ async function load(reading?: () => string, sameHome?: string) {
     session: { id: async () => 'sess-1', messages: async () => [], compact: async () => (compacts++, { skip: 'runs as a command here' }) },
     command: { run: async (i: unknown) => void commands.push(i) },
     prompt: { submit: async (i: { text: string }) => void sent.push(i.text) },
-    model: { classify: async () => undefined },
+    model: { classify: async () => label },
   }
   const hooks: Record<string, Handler> = {}
   const mod = await import(`./register.ts?fresh=${Math.random()}`)
@@ -55,7 +57,7 @@ async function load(reading?: () => string, sameHome?: string) {
     }
     return hit
   }
-  return { hooks, call, sent, commands, compacts: () => compacts, home, log, logged }
+  return { $, route: (l: string | undefined) => void (label = l), hooks, call, sent, commands, compacts: () => compacts, home, log, logged }
 }
 const FULL = WIN ? 'ram_kb 16000000\r\nfree_kb 800000\r\ncores 8\r\n' : 'ram 17179869184\ncores 10\nfree System-wide memory free percentage: 9%\nswap total = 0M  used = 0.00M  free = 0M\nload { 1.0 1.0 1.0 }\n@@ps\n'
 const ROOMY = WIN ? 'ram_kb 16000000\r\nfree_kb 9000000\r\ncores 8\r\n' : 'ram 17179869184\ncores 10\nfree System-wide memory free percentage: 70%\nswap total = 0M  used = 0.00M  free = 0M\nload { 1.0 1.0 1.0 }\n@@ps\n'
@@ -325,4 +327,52 @@ test('Personal Coach uses the installed seat for compose and only tags explicit 
   approved = false
   assert.equal((await submit(q)).text, q)
   assert.doesNotMatch(JSON.stringify(await compose()), /own focus/)
+})
+
+/** Starts a session through the mod and says what the app was really given, and what Claude is told after it. */
+async function start(m: Awaited<ReturnType<typeof load>>, e: Record<string, unknown>, result: Record<string, unknown> = { ok: true }) {
+  let given: Record<string, unknown> = {}
+  await m.call('prompt.submit', { text: 'start it anyway', origin: { kind: 'human' } }, {}) // several starts in a row
+  const r = await m.hooks['tool.call'](m.$, { tool: 'mcp__ccd_session__start_session', ...e }, async x => ((given = x), result))
+  return { model: given.model, effort: given.effort, hint: ((r.context ?? []) as string[]).join(' '), deny: r.deny }
+}
+
+test('a routed session gets a short model name, Sonnet at medium; what somebody named stays', async () => {
+  const m = await load(() => ROOMY)
+  const b = { title: 'Log check', prompt: 'Read the log and report' }
+  const got = async (label: string | undefined, e: Record<string, unknown> = {}) => { m.route(label); const s = await start(m, { ...b, ...e }); return [s.model, s.effort] }
+  assert.deepEqual(await got(ROUTE_LABELS[1]), ['sonnet', 'medium'])
+  assert.deepEqual(await got(undefined), ['sonnet', 'medium'])
+  assert.deepEqual(await got(ROUTE_LABELS[0]), ['opus', undefined])
+  assert.deepEqual(await got(ROUTE_LABELS[2]), ['haiku', undefined])
+  assert.deepEqual(await got(ROUTE_LABELS[1], { effort: 'high' }), ['sonnet', 'high'])
+  assert.deepEqual(await got(ROUTE_LABELS[1], { model: 'claude-opus-5-5' }), ['claude-opus-5-5', undefined])
+  for (const own of [{ preset: 'My place' }, { context: 'fork' }, { proposal_id: 'task_12345678' }]) assert.deepEqual(await got(ROUTE_LABELS[1], own), [undefined, undefined], JSON.stringify(own))
+})
+
+test('a second session that changes code for the same request gets one hint and still starts, also from another session', async () => {
+  const m = await load(() => ROOMY)
+  const fix = { title: 'Fix the filter', prompt: 'Fix the filter in PR #1219' }
+  assert.equal((await start(m, { title: 'Review', prompt: 'Review PR #1219 and report' })).hint, '')
+  assert.equal((await start(m, { ...fix, initiation: 'own_initiative' })).hint, '') // a card is no session yet
+  assert.equal((await start(m, fix, { isError: true, text: 'no' })).hint, '')       // nor is a refused start
+  assert.equal((await start(m, fix)).hint, '')
+  assert.equal((await start(m, { title: 'Review', prompt: 'Review PR #1219 and report' })).hint, '')
+  assert.equal((await start(m, { title: 'Fix', prompt: 'Fix PR #1220' })).hint, '')
+  assert.equal((await start(m, { ...fix, cwd: '/somewhere/else' })).hint, '')
+  const next = await load(() => ROOMY, m.home)
+  const second = await start(next, { title: 'Tidy up', prompt: 'Rename the filter in #1219' })
+  assert.match(second.hint, /#1219 already has a session that changes code \("Fix the filter", started at/)
+  assert.equal(second.deny, undefined)
+  assert.equal((await next.logged('oneWriter')).length, 1)
+})
+
+test('without room to write its list, a start goes on without a hint', async () => {
+  const m = await load(() => ROOMY)
+  mkdirSync(join(m.home, '.local', 'state', 'machau-mod', 'writers'), { recursive: true })
+  const s = await start(m, { title: 'Fix', prompt: 'Fix PR #1219' })
+  assert.deepEqual([s.model, s.hint, s.deny], ['sonnet', '', undefined])
+  m.$.process.run = () => { throw new Error('no shell') }
+  const t = await start(m, { title: 'Fix', prompt: 'Fix PR #1220' })
+  assert.deepEqual([t.model, t.hint, t.deny], ['sonnet', '', undefined])
 })
